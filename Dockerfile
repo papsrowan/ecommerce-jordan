@@ -24,6 +24,7 @@ ENV SKIP_ENV_VALIDATION=1
 ENV DATABASE_URL="postgresql://dummy:dummy@127.0.0.1:5432/dummy?schema=public"
 
 RUN npx prisma generate
+RUN npx esbuild prisma/seed.ts --bundle --platform=node --format=cjs --packages=external --outfile=prisma/seed.js
 RUN npm run build
 
 # ============================================
@@ -41,6 +42,7 @@ ENV HOSTNAME="0.0.0.0"
 RUN addgroup --system --gid 1001 nodejs \
   && adduser --system --uid 1001 nextjs
 
+COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/scripts/docker-entrypoint.sh ./scripts/docker-entrypoint.sh
@@ -50,9 +52,10 @@ COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=builder /app/node_modules/@prisma ./node_modules/@prisma
 COPY --from=builder /app/node_modules/prisma ./node_modules/prisma
 
-RUN mkdir -p /app/uploads && chown -R nextjs:nodejs /app/uploads \
+RUN mkdir -p /app/uploads \
   && sed -i 's/\r$//' /app/scripts/docker-entrypoint.sh \
-  && chmod +x /app/scripts/docker-entrypoint.sh
+  && chmod +x /app/scripts/docker-entrypoint.sh \
+  && chown -R nextjs:nodejs /app
 
 USER nextjs
 

@@ -41,6 +41,7 @@ services:
       HOSTNAME: 0.0.0.0
       # Fuseau horaire (UTC+1, Cameroun)
       TZ: ${TZ:-Africa/Douala}
+      AUTO_SEED: ${AUTO_SEED:-true}
       # DATABASE_URL construit depuis les variables du service 'db'
       DATABASE_URL: postgresql://${POSTGRES_USER:-ecommerce_user}:${POSTGRES_PASSWORD:-jordan_secure_pass_2026}@db:5432/${POSTGRES_DB:-ecommerce_jordan}?schema=public
     depends_on:
