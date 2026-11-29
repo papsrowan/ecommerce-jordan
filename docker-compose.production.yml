@@ -47,8 +47,8 @@ services:
       db:
         condition: service_healthy
     ports:
-      # Port interne exposé sur le VPS (ex: 3002 pour éviter un conflit avec d'autres apps sur 3001)
-      - "127.0.0.1:${APP_PORT:-3002}:3000"
+      # Port interne exposé sur le VPS (port 3005)
+      - "127.0.0.1:${APP_PORT:-3005}:3000"
     volumes:
       - app-uploads:/app/uploads
     healthcheck:
