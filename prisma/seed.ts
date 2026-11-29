@@ -237,7 +237,24 @@ async function main() {
     });
   }
 
-  // 5. Catégories de Vélos
+  // 5. Nettoyage complet des anciens produits, variantes, marques et commandes de démo
+  console.log("[seed] Cleaning old legacy products, orders and categories...");
+  await prisma.shipment.deleteMany();
+  await prisma.payment.deleteMany();
+  await prisma.orderItem.deleteMany();
+  await prisma.order.deleteMany();
+  await prisma.cartItem.deleteMany();
+  await prisma.wishlistItem.deleteMany();
+  await prisma.review.deleteMany();
+  await prisma.inventoryMovement.deleteMany();
+  await prisma.inventory.deleteMany();
+  await prisma.productVariant.deleteMany();
+  await prisma.productImage.deleteMany();
+  await prisma.product.deleteMany();
+  await prisma.category.deleteMany();
+  await prisma.brand.deleteMany();
+
+  // 6. Catégories de Vélos
   const categoriesData = [
     {
       name: "Vélos Électriques (VAE)",

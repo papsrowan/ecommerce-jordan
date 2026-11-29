@@ -221,6 +221,21 @@ async function main() {
       }
     });
   }
+  console.log("[seed] Cleaning old legacy products, orders and categories...");
+  await prisma.shipment.deleteMany();
+  await prisma.payment.deleteMany();
+  await prisma.orderItem.deleteMany();
+  await prisma.order.deleteMany();
+  await prisma.cartItem.deleteMany();
+  await prisma.wishlistItem.deleteMany();
+  await prisma.review.deleteMany();
+  await prisma.inventoryMovement.deleteMany();
+  await prisma.inventory.deleteMany();
+  await prisma.productVariant.deleteMany();
+  await prisma.productImage.deleteMany();
+  await prisma.product.deleteMany();
+  await prisma.category.deleteMany();
+  await prisma.brand.deleteMany();
   const categoriesData = [
     {
       name: "V\xE9los \xC9lectriques (VAE)",
