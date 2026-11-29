@@ -10,7 +10,6 @@ import {
   Check,
   CreditCard,
   Lock,
-  MapPin,
   Phone,
   Plus,
   ShieldCheck,

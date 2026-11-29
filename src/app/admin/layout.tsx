@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import {
   BarChart3,
   Download,
+  FolderTree,
   Package,
   Settings,
   ShieldCheck,
@@ -37,7 +38,8 @@ export default async function AdminLayout({
 
   const navItems = [
     { href: "/admin", label: "Vue d'ensemble", icon: BarChart3 },
-    { href: "/admin/products", label: "Produits", icon: Package },
+    { href: "/admin/products", label: "Produits & Vélos", icon: Package },
+    { href: "/admin/categories", label: "Catégories", icon: FolderTree },
     { href: "/admin/orders", label: "Commandes", icon: ShoppingBag },
     { href: "/admin/inventory", label: "Stocks & Inventaire", icon: Truck },
     { href: "/admin/customers", label: "Clients", icon: Users },
@@ -53,8 +55,8 @@ export default async function AdminLayout({
           {/* Logo & Titre */}
           <div className="p-6 border-b border-border">
             <Link href="/admin" className="flex items-center gap-2">
-              <span className="font-extrabold tracking-tight text-foreground text-lg">
-                JORDAN<span className="text-accent">.</span>
+              <span className="font-extrabold tracking-tight text-foreground text-base">
+                🚲 VELO<span className="text-primary font-black">PRESTIGE</span>
               </span>
               <span className="rounded bg-foreground px-1.5 py-0.5 text-2xs font-bold text-background uppercase">
                 Admin

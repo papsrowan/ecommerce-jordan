@@ -190,6 +190,7 @@ export async function adminListProducts(page = 1, limit = 20, q?: string) {
         name: p.name,
         slug: p.slug,
         basePrice: p.basePrice,
+        compareAtPrice: p.compareAtPrice,
         currency: p.currency,
         isActive: p.isActive,
         isFeatured: p.isFeatured,

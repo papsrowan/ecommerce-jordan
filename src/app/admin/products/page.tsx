@@ -48,6 +48,7 @@ interface ProductItem {
   name: string;
   slug: string;
   basePrice: number;
+  compareAtPrice: number | null;
   currency: string;
   isActive: boolean;
   isFeatured: boolean;
@@ -79,12 +80,18 @@ export default function AdminProductsPage() {
   const [name, setName] = useState("");
   const [subtitle, setSubtitle] = useState("");
   const [description, setDescription] = useState("");
-  const [basePrice, setBasePrice] = useState(65000);
+  const [basePrice, setBasePrice] = useState(1299);
+  const [compareAtPrice, setCompareAtPrice] = useState<number | "">("");
   const [categoryId, setCategoryId] = useState("");
   const [imageUrl, setImageUrl] = useState("");
-  const [variantName, setVariantName] = useState("Standard (42)");
+  const [variantName, setVariantName] = useState("Taille Standard");
   const [variantSku, setVariantSku] = useState("");
   const [variantStock, setVariantStock] = useState(10);
+
+  // Édition rapide de prix
+  const [editingPriceProduct, setEditingPriceProduct] = useState<ProductItem | null>(null);
+  const [editBasePrice, setEditBasePrice] = useState<number>(0);
+  const [editCompareAtPrice, setEditCompareAtPrice] = useState<number | "">("");
 
   // Récupérer les catégories existantes
   const { data: catData } = useQuery<{ categories: Array<{ id: string; name: string }> }>({
@@ -120,6 +127,8 @@ export default function AdminProductsPage() {
         subtitle: subtitle.trim() || undefined,
         description: description.trim(),
         basePrice,
+        compareAtPrice: compareAtPrice ? Number(compareAtPrice) : null,
+        currency: "EUR",
         categoryId: targetCategory,
         images: [{ url: imageUrl.trim(), isPrimary: true, sortOrder: 0 }],
         variants: [
@@ -127,6 +136,7 @@ export default function AdminProductsPage() {
             name: variantName.trim(),
             sku: variantSku.trim() || `SKU-${Date.now().toString().slice(-6)}`,
             price: basePrice,
+            compareAtPrice: compareAtPrice ? Number(compareAtPrice) : null,
             initialStock: variantStock,
           },
         ],
@@ -151,7 +161,36 @@ export default function AdminProductsPage() {
       setName("");
       setDescription("");
       setImageUrl("");
+      setCompareAtPrice("");
       toast.success("Produit créé avec succès !");
+    },
+    onError: (err: Error) => {
+      toast.error(err.message);
+    },
+  });
+
+  const updatePriceMutation = useMutation({
+    mutationFn: async () => {
+      if (!editingPriceProduct) return;
+      const res = await fetch(`/api/admin/products/${editingPriceProduct.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          basePrice: editBasePrice,
+          compareAtPrice: editCompareAtPrice ? Number(editCompareAtPrice) : null,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json?.error?.message ?? "Erreur lors de la mise à jour du prix.");
+      }
+      return json;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-products"] });
+      setEditingPriceProduct(null);
+      toast.success("Prix mis à jour avec succès !");
     },
     onError: (err: Error) => {
       toast.error(err.message);
@@ -239,9 +278,9 @@ export default function AdminProductsPage() {
                 />
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-3 sm:grid-cols-3">
                 <div>
-                  <Label htmlFor="pPrice">Prix de base (FCFA) *</Label>
+                  <Label htmlFor="pPrice">Prix de vente (€) *</Label>
                   <Input
                     id="pPrice"
                     type="number"
@@ -249,6 +288,22 @@ export default function AdminProductsPage() {
                     onChange={(e) => setBasePrice(Number(e.target.value))}
                     className="mt-1"
                   />
+                </div>
+                <div>
+                  <Label htmlFor="pCompare">Ancien prix barré (€)</Label>
+                  <Input
+                    id="pCompare"
+                    type="number"
+                    value={compareAtPrice}
+                    onChange={(e) =>
+                      setCompareAtPrice(e.target.value ? Number(e.target.value) : "")
+                    }
+                    placeholder="Ex: 1599"
+                    className="mt-1"
+                  />
+                  <p className="text-2xs text-muted-foreground mt-0.5">
+                    Sera affiché barré si supérieur au prix de vente.
+                  </p>
                 </div>
                 <div>
                   <Label htmlFor="pCat">Catégorie *</Label>
@@ -399,8 +454,33 @@ export default function AdminProductsPage() {
                     <TableCell className="text-xs text-muted-foreground">
                       {product.category?.name ?? "—"}
                     </TableCell>
-                    <TableCell className="font-medium text-xs">
-                      {formatMoney(product.basePrice, product.currency)}
+                    <TableCell>
+                      <div className="flex flex-col gap-0.5">
+                        <span className="font-bold text-xs text-foreground">
+                          {formatMoney(product.basePrice, product.currency)}
+                        </span>
+                        {product.compareAtPrice && product.compareAtPrice > product.basePrice && (
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-2xs text-muted-foreground line-through">
+                              {formatMoney(product.compareAtPrice, product.currency)}
+                            </span>
+                            <span className="rounded bg-destructive/10 px-1 py-0.2 text-2xs font-semibold text-destructive">
+                              -{Math.round(((product.compareAtPrice - product.basePrice) / product.compareAtPrice) * 100)}%
+                            </span>
+                          </div>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingPriceProduct(product);
+                            setEditBasePrice(product.basePrice);
+                            setEditCompareAtPrice(product.compareAtPrice ?? "");
+                          }}
+                          className="text-3xs text-primary hover:underline text-left mt-0.5 cursor-pointer font-medium"
+                        >
+                          Modifier prix
+                        </button>
+                      </div>
                     </TableCell>
                     <TableCell className="text-xs">
                       <span className="font-semibold">{product.totalStock}</span>{" "}
@@ -465,6 +545,66 @@ export default function AdminProductsPage() {
           )}
         </CardContent>
       </Card>
+
+      {/* Dialogue de modification rapide de prix et ancien prix barré */}
+      <Dialog
+        open={!!editingPriceProduct}
+        onOpenChange={(open) => !open && setEditingPriceProduct(null)}
+      >
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Modifier les tarifs</DialogTitle>
+            <DialogDescription>
+              {editingPriceProduct?.name}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 py-2">
+            <div>
+              <Label htmlFor="editBasePrice">Nouveau prix de vente principal (€) *</Label>
+              <Input
+                id="editBasePrice"
+                type="number"
+                value={editBasePrice}
+                onChange={(e) => setEditBasePrice(Number(e.target.value))}
+                className="mt-1"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="editComparePrice">Ancien prix barré (€)</Label>
+              <Input
+                id="editComparePrice"
+                type="number"
+                value={editCompareAtPrice}
+                onChange={(e) =>
+                  setEditCompareAtPrice(e.target.value ? Number(e.target.value) : "")
+                }
+                placeholder="Ex: 1999 (laisser vide si pas de promo)"
+                className="mt-1"
+              />
+              <p className="text-xs text-muted-foreground mt-1">
+                Sera affiché en petit et barré à côté du prix principal avec le pourcentage de remise calculé.
+              </p>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setEditingPriceProduct(null)}
+            >
+              Annuler
+            </Button>
+            <Button
+              onClick={() => updatePriceMutation.mutate()}
+              disabled={updatePriceMutation.isPending}
+            >
+              {updatePriceMutation.isPending ? "Enregistrement..." : "Appliquer le prix"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

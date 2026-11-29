@@ -61,6 +61,24 @@ export async function createUserSession(
   return { rawToken, expiresAt };
 }
 
+export function isCookieSecure(): boolean {
+  if (process.env.COOKIE_SECURE === "false") return false;
+  if (process.env.COOKIE_SECURE === "true") return true;
+
+  const appUrl = (
+    process.env.APP_URL ||
+    process.env.NEXT_PUBLIC_APP_URL ||
+    ""
+  ).toLowerCase();
+
+  // En HTTP direct (ex: IP VPS sans SSL), ne pas imposer 'Secure' pour que le navigateur conserve le cookie
+  if (appUrl.startsWith("http://")) {
+    return false;
+  }
+
+  return process.env.NODE_ENV === "production" && appUrl.startsWith("https://");
+}
+
 export async function setSessionCookie(
   rawToken: string,
   expiresAt: Date,
@@ -69,7 +87,7 @@ export async function setSessionCookie(
   cookieStore.set(SESSION_COOKIE_NAME, rawToken, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: isCookieSecure(),
     path: "/",
     expires: expiresAt,
   });

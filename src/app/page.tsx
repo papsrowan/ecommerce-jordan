@@ -11,9 +11,9 @@ import { getStoreHomeData } from "@/modules/catalog/catalog.service";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "VELO PRESTIGE — Vélos Électriques, Route, VTT & Gravel",
+  title: "VELO PRESTIGE — Vélos Haut de Gamme, VAE, Route & VTT",
   description:
-    "Découvrez notre catalogue exclusif de 100 vélos haut de gamme : VAE, VTT, Route carbone, Gravel et Ville. Paiement sécurisé par carte bancaire.",
+    "L'excellence du cyclisme : découvrez notre sélection de vélos d'exception parmi les plus grandes marques mondiales. VAE, Route, VTT et Gravel. Paiement sécurisé par carte.",
 };
 
 export default async function HomePage() {
@@ -23,50 +23,50 @@ export default async function HomePage() {
   const storeName = settings?.storeName ?? "VELO PRESTIGE";
   const heroBanner =
     settings?.heroTitle ??
-    "L'Excellence du Cycle. Trouvez Votre Monture.";
+    "L'Excellence du Cycle. Pour les Passionnés d'Exception.";
   const heroSubtitle =
     settings?.heroSubtitle ??
-    "100 modèles d'exception sélectionnés parmi les plus grandes marques mondiales : Vélos Électriques, Route carbone, VTT tout-suspendus et Gravel. Paiement sécurisé par carte.";
+    "Découvrez notre collection de vélos haut de gamme conçus pour la performance, le confort et la durabilité. Des montures d'exception sélectionnées parmi les meilleurs constructeurs mondiaux.";
 
   return (
     <div className="flex min-h-screen flex-col">
       <StoreHeader />
       <main className="flex-1">
-        {/* Hero avec grande image de fond attractive */}
-        <section className="relative min-h-[580px] sm:min-h-[640px] flex items-center overflow-hidden border-b border-border bg-black text-white">
-          {/* Image de fond plein écran */}
+        {/* Hero avec grande image claire, lumineuse et attractive */}
+        <section className="relative min-h-[560px] sm:min-h-[620px] flex items-center overflow-hidden border-b border-border bg-slate-50 text-slate-900">
+          {/* Image de fond claire avec lumière naturelle */}
           <div className="absolute inset-0 z-0">
             <Image
-              src="https://images.unsplash.com/photo-1511994298241-608e28f14fde?auto=format&fit=crop&w=2000&q=85"
-              alt="Bannière Vélos Prestige"
+              src="https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=2000&q=85"
+              alt="Bannière Vélos Prestige Haute Qualité"
               fill
               priority
-              className="object-cover object-center brightness-75 scale-105 transition-transform duration-1000 ease-out"
+              className="object-cover object-center brightness-95 scale-100 transition-transform duration-1000 ease-out"
             />
-            {/* Dégradé sombre pour lisibilité maximale */}
-            <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/65 to-black/30" />
+            {/* Dégradé clair et lumineux pour contraste parfait et aspect chic */}
+            <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/85 to-white/40 backdrop-blur-[1px]" />
           </div>
 
-          <div className="relative z-10 mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
-            <Badge variant="secondary" className="mb-6 bg-primary text-primary-foreground font-semibold px-3 py-1 shadow-md">
-              <Zap className="h-3.5 w-3.5 mr-1 fill-current" />
-              {storeName} — Collection 2026 (100 Vélos Disponibles)
+          <div className="relative z-10 mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+            <Badge variant="outline" className="mb-6 bg-white/90 border-slate-300 text-slate-800 font-semibold px-3 py-1 shadow-xs">
+              <Zap className="h-3.5 w-3.5 mr-1 text-amber-500 fill-amber-500" />
+              {storeName} — Vélos Haut de Gamme & Qualité Supérieure
             </Badge>
-            <h1 className="max-w-3xl text-4xl font-extrabold tracking-tight sm:text-6xl text-white drop-shadow-sm leading-tight">
+            <h1 className="max-w-3xl text-4xl font-extrabold tracking-tight sm:text-6xl text-slate-950 leading-tight">
               {heroBanner}
             </h1>
-            <p className="mt-6 max-w-2xl text-lg text-gray-200 sm:text-xl drop-shadow leading-relaxed">
+            <p className="mt-6 max-w-2xl text-lg text-slate-700 sm:text-xl font-medium leading-relaxed">
               {heroSubtitle}
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-4">
-              <Button asChild size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold px-8 shadow-xl">
+              <Button asChild size="lg" className="bg-slate-950 text-white hover:bg-slate-800 font-bold px-8 shadow-md">
                 <Link href="/products">
-                  Explorer les 100 vélos
+                  Explorer le catalogue
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
-              <Button asChild variant="outline" size="lg" className="border-white/40 text-white hover:bg-white/10 backdrop-blur-sm">
-                <Link href="/products?sort=popular">Vélos Électriques & Best-Sellers</Link>
+              <Button asChild variant="outline" size="lg" className="bg-white/80 border-slate-300 text-slate-900 hover:bg-white shadow-xs">
+                <Link href="/products?sort=popular">Vélos Électriques & Populaires</Link>
               </Button>
             </div>
           </div>

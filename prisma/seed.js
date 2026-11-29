@@ -145,8 +145,6 @@ async function main() {
     });
   }
   const adminPasswordHash = await hashPassword("Admin@2026!Secure");
-  const managerPasswordHash = await hashPassword("Manager@2026!Secure");
-  const customerPasswordHash = await hashPassword("Client@2026!Secure");
   const demoAdminPassHash = await hashPassword("AdminJordan2026!");
   const demoManagerPassHash = await hashPassword("ManagerJordan2026!");
   const demoCustomerPassHash = await hashPassword("ClientJordan2026!");

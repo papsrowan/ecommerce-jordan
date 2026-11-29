@@ -49,10 +49,10 @@ export default async function ProductsPage() {
       <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="mb-8">
           <h1 className="text-3xl font-bold tracking-tight text-foreground">
-            Catalogue
+            Catalogue des Vélos
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Sneakers et streetwear Jordan Brand, Nike et plus encore.
+            Explorez notre sélection de vélos haut de gamme : VAE, Route carbone, VTT et Gravel.
           </p>
         </div>
         <Suspense fallback={<CatalogSkeleton />}>

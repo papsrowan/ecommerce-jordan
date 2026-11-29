@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { GUEST_CART_COOKIE_NAME } from "@/modules/auth/constants";
+import { isCookieSecure } from "@/modules/auth/session";
 import { handleApiError } from "@/lib/errors/app-error";
 import { assertSameOrigin } from "@/lib/security/csrf";
 import {
@@ -26,7 +27,7 @@ export async function GET() {
       cookieStore.set(GUEST_CART_COOKIE_NAME, guestToken, {
         httpOnly: true,
         sameSite: "lax",
-        secure: process.env.NODE_ENV === "production",
+        secure: isCookieSecure(),
         path: "/",
         maxAge: 30 * 24 * 60 * 60, // 30 jours
       });
@@ -56,7 +57,7 @@ export async function POST(request: Request) {
       cookieStore.set(GUEST_CART_COOKIE_NAME, guestToken, {
         httpOnly: true,
         sameSite: "lax",
-        secure: process.env.NODE_ENV === "production",
+        secure: isCookieSecure(),
         path: "/",
         maxAge: 30 * 24 * 60 * 60,
       });
