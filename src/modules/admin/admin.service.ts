@@ -1,0 +1,593 @@
+import {
+  DiscountType,
+  InventoryMovementType,
+  OrderStatus,
+  Prisma,
+  ReviewStatus,
+  RoleCode,
+} from "@prisma/client";
+import { prisma } from "@/lib/db/prisma";
+import { AppError } from "@/lib/errors/app-error";
+import { slugify } from "@/lib/utils";
+import type {
+  AdjustStockInput,
+  AssignUserRoleInput,
+  CreateBrandInput,
+  CreateCategoryInput,
+  CreateCouponInput,
+  CreateProductInput,
+  UpdateProductInput,
+  UpdateStoreSettingsInput,
+} from "./admin.schemas";
+
+// ─── Dashboard KPIs & Analytics ──────────────────────────────────────────────
+
+export async function getAdminDashboardKPIs() {
+  const [
+    totalOrders,
+    completedOrdersAgg,
+    totalCustomers,
+    pendingOrdersCount,
+    lowStockVariants,
+    topProducts,
+    recentOrders,
+  ] = await Promise.all([
+    prisma.order.count(),
+    prisma.order.aggregate({
+      where: {
+        status: { in: [OrderStatus.CONFIRMED, OrderStatus.PROCESSING, OrderStatus.SHIPPED, OrderStatus.DELIVERED] },
+      },
+      _sum: { totalAmount: true },
+    }),
+    prisma.user.count({
+      where: { role: { code: RoleCode.CUSTOMER } },
+    }),
+    prisma.order.count({
+      where: { status: OrderStatus.PENDING_PAYMENT },
+    }),
+    prisma.inventory.findMany({
+      where: {
+        quantity: { lte: 5 },
+      },
+      include: {
+        variant: {
+          include: {
+            product: { select: { id: true, name: true, slug: true } },
+          },
+        },
+      },
+      take: 10,
+    }),
+    prisma.product.findMany({
+      where: { isActive: true },
+      orderBy: { salesCount: "desc" },
+      take: 5,
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        salesCount: true,
+        basePrice: true,
+        currency: true,
+      },
+    }),
+    prisma.order.findMany({
+      take: 8,
+      orderBy: { createdAt: "desc" },
+      include: {
+        user: { select: { firstName: true, lastName: true, email: true } },
+      },
+    }),
+  ]);
+
+  const totalRevenue = completedOrdersAgg._sum.totalAmount ?? 0;
+
+  // Calcul synthétique des ventes des 7 derniers jours pour les graphiques
+  const sevenDaysAgo = new Date();
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
+  sevenDaysAgo.setHours(0, 0, 0, 0);
+
+  const recentOrdersForChart = await prisma.order.findMany({
+    where: {
+      createdAt: { gte: sevenDaysAgo },
+      status: { not: OrderStatus.CANCELLED },
+    },
+    select: { createdAt: true, totalAmount: true },
+  });
+
+  const chartDataMap = new Map<string, number>();
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(sevenDaysAgo);
+    d.setDate(d.getDate() + i);
+    const key = d.toLocaleDateString("fr-FR", { day: "2-digit", month: "short" });
+    chartDataMap.set(key, 0);
+  }
+
+  for (const o of recentOrdersForChart) {
+    const key = new Date(o.createdAt).toLocaleDateString("fr-FR", {
+      day: "2-digit",
+      month: "short",
+    });
+    chartDataMap.set(key, (chartDataMap.get(key) ?? 0) + o.totalAmount);
+  }
+
+  const salesTimeline = Array.from(chartDataMap.entries()).map(([date, revenue]) => ({
+    date,
+    revenue,
+  }));
+
+  return {
+    totalRevenue,
+    totalOrders,
+    totalCustomers,
+    pendingOrdersCount,
+    lowStockCount: lowStockVariants.length,
+    lowStockVariants: lowStockVariants.map((inv) => ({
+      variantId: inv.variantId,
+      productName: inv.variant.product.name,
+      variantName: inv.variant.name,
+      sku: inv.variant.sku,
+      quantity: inv.quantity,
+      reserved: inv.reserved,
+      lowStockThreshold: inv.lowStockThreshold,
+    })),
+    topProducts,
+    recentOrders: recentOrders.map((o) => ({
+      id: o.id,
+      orderNumber: o.orderNumber,
+      customerName: `${o.user.firstName} ${o.user.lastName}`,
+      customerEmail: o.user.email,
+      totalAmount: o.totalAmount,
+      currency: o.currency,
+      status: o.status,
+      paymentStatus: o.paymentStatus,
+      createdAt: o.createdAt,
+    })),
+    salesTimeline,
+  };
+}
+
+// ─── Gestion des Produits ───────────────────────────────────────────────────
+
+export async function adminListProducts(page = 1, limit = 20, q?: string) {
+  const where: Prisma.ProductWhereInput = q
+    ? {
+        OR: [
+          { name: { contains: q, mode: "insensitive" } },
+          { subtitle: { contains: q, mode: "insensitive" } },
+          { variants: { some: { sku: { contains: q, mode: "insensitive" } } } },
+        ],
+      }
+    : {};
+
+  const skip = (page - 1) * limit;
+  const [total, products] = await Promise.all([
+    prisma.product.count({ where }),
+    prisma.product.findMany({
+      where,
+      include: {
+        category: { select: { id: true, name: true } },
+        brand: { select: { id: true, name: true } },
+        variants: {
+          include: { inventory: true },
+        },
+        images: { orderBy: { sortOrder: "asc" } },
+      },
+      orderBy: { createdAt: "desc" },
+      skip,
+      take: limit,
+    }),
+  ]);
+
+  return {
+    products: products.map((p) => {
+      const totalStock = p.variants.reduce(
+        (sum, v) => sum + (v.inventory?.quantity ?? 0),
+        0,
+      );
+      return {
+        id: p.id,
+        name: p.name,
+        slug: p.slug,
+        basePrice: p.basePrice,
+        currency: p.currency,
+        isActive: p.isActive,
+        isFeatured: p.isFeatured,
+        salesCount: p.salesCount,
+        category: p.category,
+        brand: p.brand,
+        variantCount: p.variants.length,
+        totalStock,
+        primaryImage: p.images.find((i) => i.isPrimary)?.url ?? p.images[0]?.url ?? null,
+      };
+    }),
+    pagination: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) },
+  };
+}
+
+export async function adminCreateProduct(input: CreateProductInput) {
+  const baseSlug = slugify(input.name);
+  let slug = baseSlug;
+  let counter = 1;
+
+  while (await prisma.product.findUnique({ where: { slug } })) {
+    slug = `${baseSlug}-${counter++}`;
+  }
+
+  return prisma.$transaction(async (tx) => {
+    const product = await tx.product.create({
+      data: {
+        name: input.name,
+        slug,
+        subtitle: input.subtitle ?? null,
+        description: input.description,
+        basePrice: input.basePrice,
+        compareAtPrice: input.compareAtPrice ?? null,
+        currency: input.currency,
+        categoryId: input.categoryId,
+        brandId: input.brandId ?? null,
+        isFeatured: input.isFeatured,
+        isActive: input.isActive,
+        images: {
+          create: input.images.map((img) => ({
+            url: img.url,
+            altText: img.altText ?? null,
+            isPrimary: img.isPrimary,
+            sortOrder: img.sortOrder,
+          })),
+        },
+      },
+    });
+
+    for (const v of input.variants) {
+      const variant = await tx.productVariant.create({
+        data: {
+          productId: product.id,
+          name: v.name,
+          sku: v.sku,
+          size: v.size ?? null,
+          color: v.color ?? null,
+          colorHex: v.colorHex ?? null,
+          price: v.price,
+          compareAtPrice: v.compareAtPrice ?? null,
+          isActive: true,
+        },
+      });
+
+      const inventory = await tx.inventory.create({
+        data: {
+          variantId: variant.id,
+          quantity: v.initialStock,
+          reserved: 0,
+          lowStockThreshold: v.lowStockThreshold,
+        },
+      });
+
+      if (v.initialStock > 0) {
+        await tx.inventoryMovement.create({
+          data: {
+            inventoryId: inventory.id,
+            type: InventoryMovementType.INITIAL,
+            quantityDelta: v.initialStock,
+            reason: "Stock initial à la création du produit",
+          },
+        });
+      }
+    }
+
+    return tx.product.findUnique({
+      where: { id: product.id },
+      include: {
+        images: true,
+        variants: { include: { inventory: true } },
+      },
+    });
+  });
+}
+
+export async function adminUpdateProduct(id: string, input: UpdateProductInput) {
+  const product = await prisma.product.findUnique({ where: { id } });
+  if (!product) throw AppError.notFound("Produit introuvable.");
+
+  return prisma.product.update({
+    where: { id },
+    data: {
+      name: input.name,
+      subtitle: input.subtitle,
+      description: input.description,
+      basePrice: input.basePrice,
+      compareAtPrice: input.compareAtPrice,
+      categoryId: input.categoryId,
+      brandId: input.brandId,
+      isFeatured: input.isFeatured,
+      isActive: input.isActive,
+    },
+  });
+}
+
+export async function adminDeleteProduct(id: string) {
+  const product = await prisma.product.findUnique({ where: { id } });
+  if (!product) throw AppError.notFound("Produit introuvable.");
+
+  // Soft delete pour préserver l'historique des commandes
+  return prisma.product.update({
+    where: { id },
+    data: { isActive: false },
+  });
+}
+
+// ─── Gestion de l'Inventaire & Mouvements ────────────────────────────────────
+
+export async function adminAdjustStock(actorId: string, input: AdjustStockInput) {
+  const inventory = await prisma.inventory.findUnique({
+    where: { variantId: input.variantId },
+    include: { variant: { select: { name: true, sku: true } } },
+  });
+
+  if (!inventory) throw AppError.notFound("Inventaire introuvable pour cette variante.");
+
+  const newQuantity = inventory.quantity + input.quantityDelta;
+  if (newQuantity < inventory.reserved) {
+    throw AppError.conflict(
+      `Impossible d'abaisser le stock à ${newQuantity} car ${inventory.reserved} unités sont déjà réservées pour des commandes.`,
+    );
+  }
+
+  const movementType =
+    input.quantityDelta >= 0
+      ? InventoryMovementType.RESTOCK
+      : InventoryMovementType.ADJUSTMENT;
+
+  return prisma.$transaction(async (tx) => {
+    const updated = await tx.inventory.update({
+      where: { variantId: input.variantId },
+      data: {
+        quantity: newQuantity,
+        lowStockThreshold: input.lowStockThreshold ?? inventory.lowStockThreshold,
+      },
+    });
+
+    await tx.inventoryMovement.create({
+      data: {
+        inventoryId: inventory.id,
+        type: movementType,
+        quantityDelta: input.quantityDelta,
+        reason: input.reason,
+        actorId,
+      },
+    });
+
+    return updated;
+  });
+}
+
+// ─── Gestion des Catégories ──────────────────────────────────────────────────
+
+export async function adminCreateCategory(input: CreateCategoryInput) {
+  const slug = input.slug ? slugify(input.slug) : slugify(input.name);
+
+  return prisma.category.create({
+    data: {
+      name: input.name,
+      slug,
+      description: input.description ?? null,
+      parentId: input.parentId ?? null,
+      sortOrder: input.sortOrder,
+      isActive: input.isActive,
+    },
+  });
+}
+
+export async function adminDeleteCategory(id: string) {
+  const count = await prisma.product.count({ where: { categoryId: id } });
+  if (count > 0) {
+    throw AppError.conflict(
+      "Impossible de supprimer cette catégorie car elle contient des produits.",
+    );
+  }
+  return prisma.category.delete({ where: { id } });
+}
+
+// ─── Gestion des Marques ────────────────────────────────────────────────────
+
+export async function adminCreateBrand(input: CreateBrandInput) {
+  const slug = input.slug ? slugify(input.slug) : slugify(input.name);
+
+  return prisma.brand.create({
+    data: {
+      name: input.name,
+      slug,
+      description: input.description ?? null,
+      logoUrl: input.logoUrl ?? null,
+      isActive: input.isActive,
+    },
+  });
+}
+
+// ─── Gestion des Clients ────────────────────────────────────────────────────
+
+export async function adminListCustomers(page = 1, limit = 20) {
+  const skip = (page - 1) * limit;
+
+  const [total, users] = await Promise.all([
+    prisma.user.count(),
+    prisma.user.findMany({
+      include: {
+        role: { select: { code: true, name: true } },
+        orders: {
+          select: { totalAmount: true, status: true },
+        },
+        _count: { select: { orders: true } },
+      },
+      orderBy: { createdAt: "desc" },
+      skip,
+      take: limit,
+    }),
+  ]);
+
+  return {
+    customers: users.map((u) => {
+      const totalSpent = u.orders
+        .filter((o) => o.status !== OrderStatus.CANCELLED)
+        .reduce((sum, o) => sum + o.totalAmount, 0);
+
+      return {
+        id: u.id,
+        email: u.email,
+        firstName: u.firstName,
+        lastName: u.lastName,
+        phone: u.phone,
+        role: u.role,
+        orderCount: u._count.orders,
+        totalSpent,
+        createdAt: u.createdAt,
+      };
+    }),
+    pagination: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) },
+  };
+}
+
+export async function adminAssignUserRole(
+  actorUserId: string,
+  targetUserId: string,
+  input: AssignUserRoleInput,
+) {
+  if (actorUserId === targetUserId) {
+    throw AppError.badRequest("Vous ne pouvez pas modifier votre propre rôle.");
+  }
+
+  const role = await prisma.role.findUnique({
+    where: { code: input.roleCode as RoleCode },
+  });
+  if (!role) throw AppError.notFound("Rôle introuvable.");
+
+  const updated = await prisma.user.update({
+    where: { id: targetUserId },
+    data: { roleId: role.id },
+    include: { role: true },
+  });
+
+  return updated;
+}
+
+// ─── Gestion des Coupons ────────────────────────────────────────────────────
+
+export async function adminListCoupons() {
+  return prisma.coupon.findMany({
+    orderBy: { createdAt: "desc" },
+    include: {
+      _count: { select: { redemptions: true } },
+    },
+  });
+}
+
+export async function adminCreateCoupon(input: CreateCouponInput) {
+  return prisma.coupon.create({
+    data: {
+      code: input.code,
+      description: input.description ?? null,
+      discountType: input.discountType as DiscountType,
+      discountValue: input.discountValue,
+      minOrderAmount: input.minOrderAmount ?? null,
+      maxDiscountAmount: input.maxDiscountAmount ?? null,
+      maxUses: input.maxUses ?? null,
+      perUserLimit: input.perUserLimit,
+      startsAt: input.startsAt ?? null,
+      expiresAt: input.expiresAt ?? null,
+      isActive: input.isActive,
+    },
+  });
+}
+
+export async function adminDeleteCoupon(id: string) {
+  return prisma.coupon.delete({ where: { id } });
+}
+
+// ─── Modération des Avis ────────────────────────────────────────────────────
+
+export async function adminModerateReview(
+  reviewId: string,
+  status: ReviewStatus,
+) {
+  const review = await prisma.review.update({
+    where: { id: reviewId },
+    data: { status },
+  });
+
+  // Recalculer la note moyenne du produit
+  const stats = await prisma.review.aggregate({
+    where: { productId: review.productId, status: ReviewStatus.APPROVED },
+    _avg: { rating: true },
+    _count: { rating: true },
+  });
+
+  await prisma.product.update({
+    where: { id: review.productId },
+    data: {
+      ratingAvg: Number((stats._avg.rating ?? 0).toFixed(2)),
+      reviewCount: stats._count.rating,
+    },
+  });
+
+  return review;
+}
+
+// ─── Paramètres Boutique ────────────────────────────────────────────────────
+
+export async function adminGetStoreSettings() {
+  return prisma.storeSetting.findUnique({ where: { id: "default" } });
+}
+
+export async function adminUpdateStoreSettings(input: UpdateStoreSettingsInput) {
+  return prisma.storeSetting.upsert({
+    where: { id: "default" },
+    update: { ...input },
+    create: { id: "default", ...input },
+  });
+}
+
+// ─── Export CSV des Commandes ───────────────────────────────────────────────
+
+export async function adminExportOrdersCSV() {
+  const orders = await prisma.order.findMany({
+    orderBy: { createdAt: "desc" },
+    include: {
+      user: { select: { email: true, firstName: true, lastName: true } },
+      items: true,
+    },
+  });
+
+  const headers = [
+    "Numero_Commande",
+    "Date",
+    "Client_Nom",
+    "Client_Email",
+    "Statut_Commande",
+    "Statut_Paiement",
+    "Nombre_Articles",
+    "Sous_Total",
+    "Reduction",
+    "Livraison",
+    "Total",
+    "Devise",
+  ];
+
+  const rows = orders.map((o) => {
+    return [
+      o.orderNumber,
+      o.createdAt.toISOString().slice(0, 10),
+      `"${o.user.firstName} ${o.user.lastName}"`,
+      o.user.email,
+      o.status,
+      o.paymentStatus,
+      o.items.reduce((sum, i) => sum + i.quantity, 0),
+      o.subtotalAmount,
+      o.discountAmount,
+      o.shippingAmount,
+      o.totalAmount,
+      o.currency,
+    ].join(";");
+  });
+
+  return [headers.join(";"), ...rows].join("\n");
+}

@@ -1,0 +1,82 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# docker-compose.production.yml — Jordan Store
+# Services: PostgreSQL 16 + Next.js App
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+
+  # ── Base de données ──────────────────────────────────────────────────────────
+  db:
+    image: postgres:16-alpine
+    container_name: jordan-store-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ecommerce_jordan}
+      POSTGRES_USER: ${POSTGRES_USER:-ecommerce_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-jordan_secure_pass_2026}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ecommerce_user} -d ${POSTGRES_DB:-ecommerce_jordan}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - jordan-net
+
+  # ── Application Next.js ──────────────────────────────────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runner
+    image: jordan-store:latest
+    container_name: jordan-store-app
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+      # Fuseau horaire (UTC+1, Cameroun)
+      TZ: ${TZ:-Africa/Douala}
+      # DATABASE_URL construit depuis les variables du service 'db'
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ecommerce_user}:${POSTGRES_PASSWORD:-jordan_secure_pass_2026}@db:5432/${POSTGRES_DB:-ecommerce_jordan}?schema=public
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      # Port interne exposé sur le VPS (ex: 3002 pour éviter un conflit avec d'autres apps sur 3001)
+      - "127.0.0.1:${APP_PORT:-3002}:3000"
+    volumes:
+      - app-uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - jordan-net
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+        reservations:
+          cpus: '0.25'
+          memory: 512M
+
+# ─────────────────────────────────────────────────────────────────────────────
+# VOLUMES
+# ─────────────────────────────────────────────────────────────────────────────
+volumes:
+  db-data:
+    name: jordan_store_db_data
+  app-uploads:
+    name: jordan_store_app_uploads
+
+networks:
+  jordan-net:
+    driver: bridge
