@@ -19,6 +19,7 @@ import {
 import { toast } from "sonner";
 import { StoreFooter } from "@/components/layout/store-footer";
 import { StoreHeader } from "@/components/layout/store-header";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -83,7 +84,7 @@ export default function CheckoutPage() {
   const [selectedShippingMethodId, setSelectedShippingMethodId] =
     useState<string>("");
   const [selectedPaymentProvider, setSelectedPaymentProvider] =
-    useState<PaymentProviderChoice>("CASH_ON_DELIVERY");
+    useState<PaymentProviderChoice>("CARD");
   const [orderNotes, setOrderNotes] = useState<string>("");
 
   // Récupération du panier
@@ -531,92 +532,41 @@ export default function CheckoutPage() {
                       Moyen de paiement
                     </h2>
                     <p className="text-xs text-muted-foreground">
-                      Paiement sécurisé et vérifié côté serveur
+                      Paiement 100% sécurisé et crypté par carte bancaire
                     </p>
                   </div>
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {/* Paiement à la livraison */}
-                  <div
-                    onClick={() =>
-                      setSelectedPaymentProvider("CASH_ON_DELIVERY")
-                    }
-                    className={`p-4 rounded-xl border cursor-pointer transition relative ${
-                      selectedPaymentProvider === "CASH_ON_DELIVERY"
-                        ? "border-foreground bg-secondary/60 shadow-xs"
-                        : "border-border bg-card hover:border-muted-foreground/40"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <MapPin className="h-4 w-4 text-accent" />
-                      <span className="font-bold text-sm text-foreground">
-                        Paiement à la livraison
-                      </span>
-                    </div>
-                    <p className="text-xs text-muted-foreground mt-1.5">
-                      Réglez en espèces ou Mobile Money directement auprès du livreur à la réception.
-                    </p>
-                  </div>
-
-                  {/* Carte bancaire */}
+                <div className="space-y-3">
+                  {/* Carte bancaire unique */}
                   <div
                     onClick={() => setSelectedPaymentProvider("CARD")}
-                    className={`p-4 rounded-xl border cursor-pointer transition relative ${
-                      selectedPaymentProvider === "CARD"
-                        ? "border-foreground bg-secondary/60 shadow-xs"
-                        : "border-border bg-card hover:border-muted-foreground/40"
-                    }`}
+                    className="p-5 rounded-xl border border-primary bg-primary/5 shadow-xs transition relative"
                   >
-                    <div className="flex items-center gap-2">
-                      <CreditCard className="h-4 w-4 text-foreground" />
-                      <span className="font-bold text-sm text-foreground">
-                        Carte bancaire
-                      </span>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <CreditCard className="h-6 w-6 text-primary" />
+                        <div>
+                          <span className="font-bold text-base text-foreground block">
+                            Carte bancaire (Visa, Mastercard, CB, Amex)
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            Paiement immédiat, vérification 3D Secure et cryptage SSL 256 bits.
+                          </span>
+                        </div>
+                      </div>
+                      <Badge variant="outline" className="border-primary text-primary font-semibold">
+                        Sécurisé
+                      </Badge>
                     </div>
-                    <p className="text-xs text-muted-foreground mt-1.5">
-                      Paiement sécurisé Visa, Mastercard via notre passerelle certifiée.
-                    </p>
-                  </div>
 
-                  {/* Orange Money */}
-                  <div
-                    onClick={() => setSelectedPaymentProvider("ORANGE_MONEY")}
-                    className={`p-4 rounded-xl border cursor-pointer transition relative ${
-                      selectedPaymentProvider === "ORANGE_MONEY"
-                        ? "border-foreground bg-secondary/60 shadow-xs"
-                        : "border-border bg-card hover:border-muted-foreground/40"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <div className="h-3.5 w-3.5 rounded-full bg-orange-500" />
-                      <span className="font-bold text-sm text-foreground">
-                        Orange Money
-                      </span>
+                    <div className="mt-4 pt-3 border-t border-border/60 flex items-center gap-3 text-xs text-muted-foreground">
+                      <span className="font-medium text-foreground">Cartes acceptées :</span>
+                      <span className="px-2 py-0.5 rounded bg-muted font-bold text-2xs">VISA</span>
+                      <span className="px-2 py-0.5 rounded bg-muted font-bold text-2xs">MASTERCARD</span>
+                      <span className="px-2 py-0.5 rounded bg-muted font-bold text-2xs">CB</span>
+                      <span className="px-2 py-0.5 rounded bg-muted font-bold text-2xs">APPLE PAY</span>
                     </div>
-                    <p className="text-xs text-muted-foreground mt-1.5">
-                      Paiement instantané par notification USSD Orange Money Cameroun.
-                    </p>
-                  </div>
-
-                  {/* MTN Mobile Money */}
-                  <div
-                    onClick={() => setSelectedPaymentProvider("MTN_MOMO")}
-                    className={`p-4 rounded-xl border cursor-pointer transition relative ${
-                      selectedPaymentProvider === "MTN_MOMO"
-                        ? "border-foreground bg-secondary/60 shadow-xs"
-                        : "border-border bg-card hover:border-muted-foreground/40"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <div className="h-3.5 w-3.5 rounded-full bg-yellow-400" />
-                      <span className="font-bold text-sm text-foreground">
-                        MTN Mobile Money
-                      </span>
-                    </div>
-                    <p className="text-xs text-muted-foreground mt-1.5">
-                      Paiement instantané MTN MoMo Collection sécurisé par code secret.
-                    </p>
                   </div>
                 </div>
 

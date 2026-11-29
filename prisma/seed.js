@@ -18,7 +18,7 @@ async function hashPassword(password) {
 // prisma/seed.ts
 var prisma = new import_client.PrismaClient();
 async function main() {
-  console.log("[seed] Starting database seed...");
+  console.log("[seed] Starting Velo Prestige database seed...");
   const rolesData = [
     {
       code: import_client.RoleCode.SUPER_ADMIN,
@@ -81,49 +81,60 @@ async function main() {
   }
   await prisma.storeSetting.upsert({
     where: { id: "default" },
-    update: {},
+    update: {
+      storeName: "VELO PRESTIGE",
+      storeTagline: "L'Atelier du Cycle d'Exception \u2014 100 Mod\xE8les S\xE9lectionn\xE9s",
+      contactEmail: "contact@velo-prestige.fr",
+      contactPhone: "+33 1 42 68 55 00",
+      currency: "EUR",
+      freeShippingThreshold: 500,
+      heroTitle: "L'Excellence du Cycle. Trouvez Votre Monture.",
+      heroSubtitle: "100 mod\xE8les d'exception s\xE9lectionn\xE9s parmi les plus grandes marques mondiales : V\xE9los \xC9lectriques, Route carbone, VTT tout-suspendus et Gravel. Paiement s\xE9curis\xE9 par carte.",
+      promoBannerText: "Livraison offerte d\xE8s 500 \u20AC d'achat \u2014 Paiement s\xE9curis\xE9 par Carte Bancaire (Visa, Mastercard)",
+      promoBannerActive: true
+    },
     create: {
       id: "default",
-      storeName: "JORDAN STORE",
-      storeTagline: "Sneakers, Streetwear & \xC9ditions S\xE9lectionn\xE9es",
-      contactEmail: "contact@jordan-store.local",
-      contactPhone: "+237 600 000 000",
-      currency: "XAF",
-      taxRateBps: 0,
-      freeShippingThreshold: 75e3,
-      heroTitle: "L'\xE9l\xE9gance urbaine, authentifi\xE9e.",
-      heroSubtitle: "D\xE9couvrez notre s\xE9lection de sneakers iconiques, \xE9ditions limit\xE9es et pi\xE8ces streetwear livr\xE9es partout avec suivi en temps r\xE9el.",
-      promoBannerText: "Livraison offerte d\xE8s 75 000 FCFA d'achat \u2014 Code : WELCOME10 (-10%)",
+      storeName: "VELO PRESTIGE",
+      storeTagline: "L'Atelier du Cycle d'Exception \u2014 100 Mod\xE8les S\xE9lectionn\xE9s",
+      contactEmail: "contact@velo-prestige.fr",
+      contactPhone: "+33 1 42 68 55 00",
+      currency: "EUR",
+      taxRateBps: 2e3,
+      freeShippingThreshold: 500,
+      heroTitle: "L'Excellence du Cycle. Trouvez Votre Monture.",
+      heroSubtitle: "100 mod\xE8les d'exception s\xE9lectionn\xE9s parmi les plus grandes marques mondiales : V\xE9los \xC9lectriques, Route carbone, VTT tout-suspendus et Gravel. Paiement s\xE9curis\xE9 par carte.",
+      promoBannerText: "Livraison offerte d\xE8s 500 \u20AC d'achat \u2014 Paiement s\xE9curis\xE9 par Carte Bancaire (Visa, Mastercard)",
       promoBannerActive: true
     }
   });
   const shippingMethods = [
     {
-      code: "STANDARD_LOCAL",
-      name: "Livraison Standard (Douala / Yaound\xE9)",
-      description: "Livraison sous 24 \xE0 48 heures ouvr\xE9es.",
-      price: 2500,
-      freeThreshold: 75e3,
+      code: "LIVRAISON_SECURISEE",
+      name: "Livraison V\xE9lo en Carton Renforc\xE9",
+      description: "Livraison s\xE9curis\xE9e sous 48-72h, v\xE9lo pr\xE9mont\xE9 \xE0 90%.",
+      price: 29,
+      freeThreshold: 500,
+      estimatedDaysMin: 2,
+      estimatedDaysMax: 3
+    },
+    {
+      code: "LIVRAISON_PREMIUM_MONTE",
+      name: "Livraison V\xE9lo 100% Mont\xE9 & R\xE9gl\xE9",
+      description: "Livraison par transporteur sp\xE9cialis\xE9, v\xE9lo pr\xEAt \xE0 rouler, contr\xF4l\xE9 par un technicien cycle.",
+      price: 69,
+      freeThreshold: 1500,
+      estimatedDaysMin: 3,
+      estimatedDaysMax: 5
+    },
+    {
+      code: "RETRAIT_ATELIER",
+      name: "Retrait & Mise en Main en Atelier",
+      description: "Retrait gratuit avec r\xE9glage personnalis\xE9 \xE0 votre morphologie.",
+      price: 0,
+      freeThreshold: null,
       estimatedDaysMin: 1,
       estimatedDaysMax: 2
-    },
-    {
-      code: "EXPRESS_LOCAL",
-      name: "Livraison Express (Jour m\xEAme)",
-      description: "Livraison prioritaire le jour m\xEAme avant 18h.",
-      price: 5e3,
-      freeThreshold: null,
-      estimatedDaysMin: 0,
-      estimatedDaysMax: 1
-    },
-    {
-      code: "NATIONAL_CARRIER",
-      name: "Exp\xE9dition Nationale",
-      description: "Exp\xE9dition vers les autres villes par transporteur partenaire.",
-      price: 6e3,
-      freeThreshold: 12e4,
-      estimatedDaysMin: 2,
-      estimatedDaysMax: 5
     }
   ];
   for (const method of shippingMethods) {
@@ -146,8 +157,8 @@ async function main() {
       email: "admin@jordandemo.cm",
       passwordHash: demoAdminPassHash,
       firstName: "Admin",
-      lastName: "Jordan",
-      phone: "+237690000010",
+      lastName: "VeloPrestige",
+      phone: "+33600000001",
       roleId: roleMap.get(import_client.RoleCode.SUPER_ADMIN),
       emailVerifiedAt: /* @__PURE__ */ new Date()
     }
@@ -158,22 +169,22 @@ async function main() {
     create: {
       email: "manager@jordandemo.cm",
       passwordHash: demoManagerPassHash,
-      firstName: "Manager",
-      lastName: "Jordan",
-      phone: "+237690000011",
+      firstName: "Chef",
+      lastName: "Atelier",
+      phone: "+33600000002",
       roleId: roleMap.get(import_client.RoleCode.MANAGER),
       emailVerifiedAt: /* @__PURE__ */ new Date()
     }
   });
-  await prisma.user.upsert({
+  const demoCustomer = await prisma.user.upsert({
     where: { email: "client@jordandemo.cm" },
     update: { passwordHash: demoCustomerPassHash, isActive: true },
     create: {
       email: "client@jordandemo.cm",
       passwordHash: demoCustomerPassHash,
-      firstName: "Client",
-      lastName: "Jordan",
-      phone: "+237690000012",
+      firstName: "Julien",
+      lastName: "Cycliste",
+      phone: "+33600000003",
       roleId: roleMap.get(import_client.RoleCode.CUSTOMER),
       emailVerifiedAt: /* @__PURE__ */ new Date()
     }
@@ -186,34 +197,8 @@ async function main() {
       passwordHash: adminPasswordHash,
       firstName: "Yann",
       lastName: "SuperAdmin",
-      phone: "+237690000001",
+      phone: "+33600000000",
       roleId: roleMap.get(import_client.RoleCode.SUPER_ADMIN),
-      emailVerifiedAt: /* @__PURE__ */ new Date()
-    }
-  });
-  await prisma.user.upsert({
-    where: { email: "manager@jordan-store.local" },
-    update: {},
-    create: {
-      email: "manager@jordan-store.local",
-      passwordHash: managerPasswordHash,
-      firstName: "Marc",
-      lastName: "Manager",
-      phone: "+237690000002",
-      roleId: roleMap.get(import_client.RoleCode.MANAGER),
-      emailVerifiedAt: /* @__PURE__ */ new Date()
-    }
-  });
-  const demoCustomer = await prisma.user.upsert({
-    where: { email: "client@jordan-store.local" },
-    update: {},
-    create: {
-      email: "client@jordan-store.local",
-      passwordHash: customerPasswordHash,
-      firstName: "Camille",
-      lastName: "Ndongo",
-      phone: "+237690000003",
-      roleId: roleMap.get(import_client.RoleCode.CUSTOMER),
       emailVerifiedAt: /* @__PURE__ */ new Date()
     }
   });
@@ -225,380 +210,1158 @@ async function main() {
       data: {
         userId: demoCustomer.id,
         label: "Domicile",
-        fullName: "Camille Ndongo",
-        phone: "+237690000003",
-        country: "CM",
-        city: "Douala",
-        district: "Bonapriso",
-        street: "Rue de la Joie, Immeuble Horizon",
+        fullName: "Julien Cycliste",
+        phone: "+33600000003",
+        country: "FR",
+        city: "Paris",
+        district: "8e Arrondissement",
+        street: "12 Avenue de la Grande Arm\xE9e",
+        postalCode: "75008",
         isDefault: true
       }
     });
   }
-  const sneakersCat = await prisma.category.upsert({
-    where: { slug: "sneakers" },
-    update: {},
-    create: {
-      name: "Sneakers",
-      slug: "sneakers",
-      description: "Baskets iconiques et \xE9ditions collector.",
+  const categoriesData = [
+    {
+      name: "V\xE9los \xC9lectriques (VAE)",
+      slug: "velos-electriques",
+      description: "Assistance \xE9lectrique derni\xE8re g\xE9n\xE9ration, moteurs Bosch et Shimano, autonomie jusqu'\xE0 150 km.",
       sortOrder: 1
-    }
-  });
-  const highTopsCat = await prisma.category.upsert({
-    where: { slug: "sneakers-high" },
-    update: {},
-    create: {
-      name: "High-Tops",
-      slug: "sneakers-high",
-      description: "Silhouettes montantes embl\xE9matiques.",
-      parentId: sneakersCat.id,
-      sortOrder: 1
-    }
-  });
-  const lowTopsCat = await prisma.category.upsert({
-    where: { slug: "sneakers-low" },
-    update: {},
-    create: {
-      name: "Low-Tops",
-      slug: "sneakers-low",
-      description: "Baskets basses polyvalentes au quotidien.",
-      parentId: sneakersCat.id,
+    },
+    {
+      name: "VTT (Tout-Terrain)",
+      slug: "vtt",
+      description: "Cross-Country, All-Mountain, Enduro et Descente. Suspensions de pointe et cadres ultra-r\xE9sistants.",
       sortOrder: 2
-    }
-  });
-  const apparelCat = await prisma.category.upsert({
-    where: { slug: "streetwear" },
-    update: {},
-    create: {
-      name: "Streetwear",
-      slug: "streetwear",
-      description: "Hoodies, vestes et ensembles premium.",
-      sortOrder: 2
-    }
-  });
-  const accessoriesCat = await prisma.category.upsert({
-    where: { slug: "accessoires" },
-    update: {},
-    create: {
-      name: "Accessoires",
-      slug: "accessoires",
-      description: "Casquettes, sacs et entretien sneakers.",
+    },
+    {
+      name: "V\xE9los de Route & Course",
+      slug: "velos-de-route",
+      description: "Machines a\xE9rodynamiques et cadres carbone ultral\xE9gers pour la vitesse et la performance pure.",
       sortOrder: 3
-    }
-  });
-  const jordanBrand = await prisma.brand.upsert({
-    where: { slug: "jordan-brand" },
-    update: {},
-    create: {
-      name: "Jordan Brand",
-      slug: "jordan-brand",
-      description: "H\xE9ritage basketball et culture urbaine."
-    }
-  });
-  const nikeBrand = await prisma.brand.upsert({
-    where: { slug: "nike" },
-    update: {},
-    create: {
-      name: "Nike",
-      slug: "nike",
-      description: "Innovation sportive et silhouettes intemporelles."
-    }
-  });
-  const productsSeed = [
-    {
-      slug: "air-jordan-1-retro-high-og-chicago",
-      name: "Air Jordan 1 Retro High OG",
-      subtitle: "\xC9dition Classique Cuir Pleine Fleur",
-      description: "Silhouette montante l\xE9gendaire confectionn\xE9e en cuir pleine fleur premium avec amorti Air-Sole encapsul\xE9 et semelle ext\xE9rieure en caoutchouc adh\xE9rent.",
-      basePrice: 125e3,
-      compareAtPrice: 145e3,
-      categoryId: highTopsCat.id,
-      brandId: jordanBrand.id,
-      isFeatured: true,
-      salesCount: 42,
-      images: [
-        {
-          url: "https://images.unsplash.com/photo-1556906781-9a412961c28c?auto=format&fit=crop&w=1000&q=80",
-          altText: "Air Jordan 1 Retro High OG vue profil",
-          isPrimary: true,
-          sortOrder: 0
-        },
-        {
-          url: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1000&q=80",
-          altText: "Air Jordan 1 Retro High OG vue d\xE9tail",
-          isPrimary: false,
-          sortOrder: 1
-        }
-      ],
-      variants: [
-        {
-          sku: "AJ1-HI-41-RED",
-          name: "41 EU / Rouge & Noir",
-          size: "41",
-          color: "Rouge / Noir",
-          colorHex: "#B91C1C",
-          model: "High OG",
-          price: 125e3,
-          stock: 12
-        },
-        {
-          sku: "AJ1-HI-42-RED",
-          name: "42 EU / Rouge & Noir",
-          size: "42",
-          color: "Rouge / Noir",
-          colorHex: "#B91C1C",
-          model: "High OG",
-          price: 125e3,
-          stock: 15
-        },
-        {
-          sku: "AJ1-HI-43-RED",
-          name: "43 EU / Rouge & Noir",
-          size: "43",
-          color: "Rouge / Noir",
-          colorHex: "#B91C1C",
-          model: "High OG",
-          price: 125e3,
-          stock: 8
-        }
-      ]
     },
     {
-      slug: "air-jordan-4-retro-midnight",
-      name: "Air Jordan 4 Retro Midnight",
-      subtitle: "Nubuck Premium & D\xE9tails Mat",
-      description: "Design embl\xE9matique des ann\xE9es 90 revisit\xE9 en nubuck velout\xE9, filets lat\xE9raux respirants et unit\xE9 Air visible au talon.",
-      basePrice: 145e3,
-      compareAtPrice: null,
-      categoryId: highTopsCat.id,
-      brandId: jordanBrand.id,
-      isFeatured: true,
-      salesCount: 31,
-      images: [
-        {
-          url: "https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=1000&q=80",
-          altText: "Air Jordan 4 Retro Midnight",
-          isPrimary: true,
-          sortOrder: 0
-        }
-      ],
-      variants: [
-        {
-          sku: "AJ4-MDN-42-BLK",
-          name: "42 EU / Noir Minuit",
-          size: "42",
-          color: "Noir Minuit",
-          colorHex: "#111827",
-          model: "Retro",
-          price: 145e3,
-          stock: 9
-        },
-        {
-          sku: "AJ4-MDN-44-BLK",
-          name: "44 EU / Noir Minuit",
-          size: "44",
-          color: "Noir Minuit",
-          colorHex: "#111827",
-          model: "Retro",
-          price: 145e3,
-          stock: 6
-        }
-      ]
+      name: "Gravel & Aventure",
+      slug: "gravel",
+      description: "Polyvalence totale sur asphalte et sentiers. Confort longue distance et \u0153illets bikepacking.",
+      sortOrder: 4
     },
     {
-      slug: "nike-dunk-low-essential-panda",
-      name: "Dunk Low Essential Monochrome",
-      subtitle: "Cuir Lisse Contrast\xE9",
-      description: "Coupe basse \xE9pur\xE9e en cuir bicolore blanc et anthracite, col rembourr\xE9 et semelle interm\xE9diaire en mousse r\xE9active.",
-      basePrice: 85e3,
-      compareAtPrice: 95e3,
-      categoryId: lowTopsCat.id,
-      brandId: nikeBrand.id,
-      isFeatured: true,
-      salesCount: 58,
-      images: [
-        {
-          url: "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=1000&q=80",
-          altText: "Dunk Low Essential Monochrome",
-          isPrimary: true,
-          sortOrder: 0
-        }
-      ],
-      variants: [
-        {
-          sku: "DNK-LOW-40-BW",
-          name: "40 EU / Blanc & Noir",
-          size: "40",
-          color: "Blanc / Noir",
-          colorHex: "#1F2937",
-          model: "Low",
-          price: 85e3,
-          stock: 20
-        },
-        {
-          sku: "DNK-LOW-42-BW",
-          name: "42 EU / Blanc & Noir",
-          size: "42",
-          color: "Blanc / Noir",
-          colorHex: "#1F2937",
-          model: "Low",
-          price: 85e3,
-          stock: 14
-        }
-      ]
+      name: "V\xE9los Urbains & Ville",
+      slug: "velos-urbains",
+      description: "Design \xE9pur\xE9, courroie silencieuse ou d\xE9railleur pr\xE9cis pour vos trajets quotidiens et v\xE9lotaf.",
+      sortOrder: 5
     },
     {
-      slug: "hoodie-heavyweight-flight-studio",
-      name: "Hoodie Heavyweight Flight Studio",
-      subtitle: "Coton Molleton 480gsm",
-      description: "Sweat \xE0 capuche coupe boxy confectionn\xE9 en coton biologique \xE9pais 480 g/m\xB2, finitions c\xF4tel\xE9es et broderie ton sur ton.",
-      basePrice: 48e3,
-      compareAtPrice: null,
-      categoryId: apparelCat.id,
-      brandId: jordanBrand.id,
-      isFeatured: true,
-      salesCount: 24,
-      images: [
-        {
-          url: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=1000&q=80",
-          altText: "Hoodie Heavyweight Flight Studio",
-          isPrimary: true,
-          sortOrder: 0
-        }
-      ],
-      variants: [
-        {
-          sku: "HD-FLT-M-CHR",
-          name: "Taille M / Anthracite",
-          size: "M",
-          color: "Anthracite",
-          colorHex: "#374151",
-          model: "Boxy Fit",
-          price: 48e3,
-          stock: 18
-        },
-        {
-          sku: "HD-FLT-L-CHR",
-          name: "Taille L / Anthracite",
-          size: "L",
-          color: "Anthracite",
-          colorHex: "#374151",
-          model: "Boxy Fit",
-          price: 48e3,
-          stock: 15
-        }
-      ]
-    },
-    {
-      slug: "sac-bandouliere-utility-crossbody",
-      name: "Sac Bandouli\xE8re Utility",
-      subtitle: "Nylon Balistique D\xE9perlant",
-      description: "Sacoche urbaine compacte avec compartiments zipp\xE9s \xE9tanches, boucle magn\xE9tique et sangle ajustable.",
-      basePrice: 28e3,
-      compareAtPrice: 32e3,
-      categoryId: accessoriesCat.id,
-      brandId: nikeBrand.id,
-      isFeatured: false,
-      salesCount: 19,
-      images: [
-        {
-          url: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=1000&q=80",
-          altText: "Sac Bandouli\xE8re Utility",
-          isPrimary: true,
-          sortOrder: 0
-        }
-      ],
-      variants: [
-        {
-          sku: "BAG-UTL-OS-BLK",
-          name: "Taille Unique / Noir Mat",
-          size: "Unique",
-          color: "Noir Mat",
-          colorHex: "#09090B",
-          model: "Crossbody",
-          price: 28e3,
-          stock: 25
-        }
-      ]
+      name: "V\xE9los Cargo & Famille",
+      slug: "velos-cargo",
+      description: "Capacit\xE9s de charge jusqu'\xE0 200 kg, banquettes enfants et motorisations ultra-coupleuses.",
+      sortOrder: 6
     }
   ];
-  for (const item of productsSeed) {
-    const existing = await prisma.product.findUnique({
-      where: { slug: item.slug }
+  const categoryMap = /* @__PURE__ */ new Map();
+  for (const cat of categoriesData) {
+    const record = await prisma.category.upsert({
+      where: { slug: cat.slug },
+      update: cat,
+      create: { ...cat, isActive: true }
     });
-    if (existing) continue;
-    const product = await prisma.product.create({
-      data: {
-        slug: item.slug,
-        name: item.name,
-        subtitle: item.subtitle,
-        description: item.description,
-        basePrice: item.basePrice,
-        compareAtPrice: item.compareAtPrice,
-        currency: "XAF",
-        categoryId: item.categoryId,
-        brandId: item.brandId,
+    categoryMap.set(cat.slug, record.id);
+  }
+  const brandsData = [
+    { name: "Specialized", slug: "specialized", description: "Innover ou mourir : leader californien des technologies cyclistes de pointe." },
+    { name: "Trek", slug: "trek", description: "Concepteur l\xE9gendaire am\xE9ricain de cadres carbone OCLV et de v\xE9los tout-terrain." },
+    { name: "Cannondale", slug: "cannondale", description: "Pionnier de l'ing\xE9nierie aluminium et carbone, fourches Lefty et g\xE9om\xE9tries exclusives." },
+    { name: "Canyon", slug: "canyon", description: "Pr\xE9cision et ing\xE9nierie allemande au sommet du World Tour et des championnats du monde." },
+    { name: "Giant", slug: "giant", description: "Premier constructeur mondial de cadres de pr\xE9cision et pionnier du compact road design." },
+    { name: "Scott", slug: "scott", description: "L'excellence suisse des v\xE9los l\xE9gers et vainqueurs olympiques en VTT et sur route." },
+    { name: "Bianchi", slug: "bianchi", description: "La plus ancienne marque de cycles en activit\xE9, le mythique coloris Celeste et l'\xE9l\xE9gance italienne." },
+    { name: "Cube", slug: "cube", description: "Rapport \xE9quipement/prix exceptionnel et leader europ\xE9en des v\xE9los \xE9lectriques Bosch." },
+    { name: "Orbea", slug: "orbea", description: "Coop\xE9rative basque fabriquant des v\xE9los personnalisables d'exception et VTT prim\xE9s." },
+    { name: "Santa Cruz", slug: "santa-cruz", description: "L'ic\xF4ne californienne du VTT d'enduro et de descente haute performance." },
+    { name: "BMC", slug: "bmc", description: "Horlogerie suisse appliqu\xE9e au cyclisme : int\xE9gration totale et rigueur a\xE9rodynamique." },
+    { name: "Lapierre", slug: "lapierre", description: "Le savoir-faire fran\xE7ais \xE0 Dijon : performance sur route et innovation VTT Overvolt." }
+  ];
+  const brandMap = /* @__PURE__ */ new Map();
+  for (const b of brandsData) {
+    const record = await prisma.brand.upsert({
+      where: { slug: b.slug },
+      update: b,
+      create: { ...b, isActive: true }
+    });
+    brandMap.set(b.slug, record.id);
+  }
+  const bikeImages = {
+    electrique: [
+      "https://images.unsplash.com/photo-1571068316344-75bc76f77890?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1507035895480-2b3156c31fc8?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1532298229144-0ec0c57515c7?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=1200&q=80"
+    ],
+    vtt: [
+      "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1511994298241-608e28f14fde?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1576435728678-68d0fbf94e91?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1502744688674-c619d1586c9e?auto=format&fit=crop&w=1200&q=80"
+    ],
+    route: [
+      "https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1508780709619-79562169bc64?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1532298229144-0ec0c57515c7?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1507035895480-2b3156c31fc8?auto=format&fit=crop&w=1200&q=80"
+    ],
+    gravel: [
+      "https://images.unsplash.com/photo-1502744688674-c619d1586c9e?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1576435728678-68d0fbf94e91?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1511994298241-608e28f14fde?auto=format&fit=crop&w=1200&q=80"
+    ],
+    urbain: [
+      "https://images.unsplash.com/photo-1507035895480-2b3156c31fc8?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1571068316344-75bc76f77890?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1532298229144-0ec0c57515c7?auto=format&fit=crop&w=1200&q=80"
+    ]
+  };
+  console.log("[seed] Generating 100 authentic bikes in EUR...");
+  const bikesList = [
+    // --- VÉLOS DE ROUTE (1 à 25) ---
+    {
+      name: "Specialized S-Works Tarmac SL8 Dura-Ace Di2",
+      subtitle: "Le v\xE9lo de course ultime du peloton mondial",
+      description: "Cadre carbone Fact 12r de 685 grammes, groupe Shimano Dura-Ace Di2 12 vitesses, roues Roval Rapide CLX II. L'arme absolue contre le chronom\xE8tre.",
+      brandSlug: "specialized",
+      categorySlug: "velos-de-route",
+      basePrice: 8499,
+      imageKey: "route",
+      isFeatured: true
+    },
+    {
+      name: "Trek Madone SLR 9 AXS Gen 7",
+      subtitle: "A\xE9rodynamisme IsoFlow et technologie carbone OCLV 800",
+      description: "V\xE9lo a\xE9ro haute performance con\xE7u avec transmission sans fil SRAM RED AXS et roues Bontrager Aeolus RSL 51.",
+      brandSlug: "trek",
+      categorySlug: "velos-de-route",
+      basePrice: 7999,
+      imageKey: "route",
+      isFeatured: true
+    },
+    {
+      name: "Cannondale SuperSix EVO Hi-MOD 2",
+      subtitle: "Vitesse pure, l\xE9g\xE8ret\xE9 et int\xE9gration totale",
+      description: "Cadre carbone Hi-MOD ultra-r\xE9actif, transmission Shimano Ultegra Di2 et cockpit monobloc carbone SystemBar R-One.",
+      brandSlug: "cannondale",
+      categorySlug: "velos-de-route",
+      basePrice: 6299,
+      imageKey: "route"
+    },
+    {
+      name: "Canyon Aeroad CFR Di2",
+      subtitle: "Vainqueur du Tour de France et champion du monde",
+      description: "Carbone Toray M40X, groupe Shimano Dura-Ace Di2 avec capteur de puissance int\xE9gr\xE9, roues DT Swiss ARC 1100 Dicut 62mm.",
+      brandSlug: "canyon",
+      categorySlug: "velos-de-route",
+      basePrice: 7499,
+      imageKey: "route",
+      isFeatured: true
+    },
+    {
+      name: "Bianchi Oltre RC Dura-Ace Di2",
+      subtitle: "Hyperbike avec d\xE9flecteurs a\xE9rodynamiques Air Deflector",
+      description: "Le chef d'\u0153uvre a\xE9ro de Bianchi dans son coloris Celeste mythique, cockpit exclusif et roues Reparto Corse carbone 50/65mm.",
+      brandSlug: "bianchi",
+      categorySlug: "velos-de-route",
+      basePrice: 8299,
+      imageKey: "route"
+    },
+    {
+      name: "Giant TCR Advanced Pro 0 Disc",
+      subtitle: "Le grimpeur de r\xE9f\xE9rence par excellence",
+      description: "Rapport rigidit\xE9/poids exceptionnel, groupe Shimano Ultegra Di2, capteur de puissance Giant Power Pro et roues SLR 1 36 Carbon.",
+      brandSlug: "giant",
+      categorySlug: "velos-de-route",
+      basePrice: 4599,
+      imageKey: "route"
+    },
+    {
+      name: "Scott Foil RC Ultimate",
+      subtitle: "Con\xE7u pour fendre l'air \xE0 tr\xE8s haute vitesse",
+      description: "Cadre carbone HMX-SL, transmission SRAM RED eTap AXS, cockpit Syncros Creston iC SL et roues Zipp 454 NSW.",
+      brandSlug: "scott",
+      categorySlug: "velos-de-route",
+      basePrice: 8990,
+      imageKey: "route"
+    },
+    {
+      name: "BMC Teammachine SLR01 ONE",
+      subtitle: "L'art de l'ing\xE9nierie suisse en montagne",
+      description: "Technologie ACE+ pour un \xE9quilibre parfait entre confort et r\xE9activit\xE9, groupe SRAM RED AXS et roues DT Swiss PRC 1100 Mon Chasseral.",
+      brandSlug: "bmc",
+      categorySlug: "velos-de-route",
+      basePrice: 8199,
+      imageKey: "route"
+    },
+    {
+      name: "Lapierre Xelius SL 9.0 AXS",
+      subtitle: "Le choix de l'\xE9quipe professionnelle Groupama-FDJ",
+      description: "Haubans incurv\xE9s 3D Tubular offrant motricit\xE9 et tol\xE9rance, groupe SRAM Force AXS et roues Lapierre Carbon 42mm.",
+      brandSlug: "lapierre",
+      categorySlug: "velos-de-route",
+      basePrice: 5499,
+      imageKey: "route"
+    },
+    {
+      name: "Orbea Orca M20iLTD",
+      subtitle: "La qu\xEAte de la l\xE9g\xE8ret\xE9 ultime en mont\xE9e",
+      description: "Carbone OMX 750g, groupe Shimano Ultegra Di2, cockpit OC Road Performance et roues Oquo Road Performance RP45LTD.",
+      brandSlug: "orbea",
+      categorySlug: "velos-de-route",
+      basePrice: 5999,
+      imageKey: "route"
+    },
+    {
+      name: "Canyon Ultimate CF SLX 8 Di2",
+      subtitle: "Polyvalence absolue pour les cols mythiques",
+      description: "Confort longue distance, rigidit\xE9 lat\xE9rale impressionnante et freinage \xE0 disque hydraulique Shimano Ultegra.",
+      brandSlug: "canyon",
+      categorySlug: "velos-de-route",
+      basePrice: 4299,
+      imageKey: "route"
+    },
+    {
+      name: "Trek \xC9monda SL 6 Pro Di2",
+      subtitle: "V\xE9lo a\xE9ro et grimpeur ultra-\xE9quilibr\xE9",
+      description: "Carbone OCLV s\xE9rie 500, Shimano 105 Di2 12 vitesses, roues en carbone Bontrager Aeolus Elite 35.",
+      brandSlug: "trek",
+      categorySlug: "velos-de-route",
+      basePrice: 3899,
+      imageKey: "route"
+    },
+    {
+      name: "Specialized Roubaix SL8 Expert",
+      subtitle: "Suspension Future Shock 3.0 pour asphalte d\xE9grad\xE9",
+      description: "Le v\xE9lo septuple vainqueur de Paris-Roubaix. Plus fluide, plus rapide, plus tol\xE9rant sur les longues sorties.",
+      brandSlug: "specialized",
+      categorySlug: "velos-de-route",
+      basePrice: 4999,
+      imageKey: "route"
+    },
+    {
+      name: "Cube Litening C:68X Race",
+      subtitle: "A\xE9ro pur avec validation en soufflerie",
+      description: "Carbone C:68X ultra-dense, groupe Shimano Ultegra Di2 et roues Newmen Advanced SL R.50 Streem.",
+      brandSlug: "cube",
+      categorySlug: "velos-de-route",
+      basePrice: 4699,
+      imageKey: "route"
+    },
+    {
+      name: "Giant Propel Advanced Pro 1",
+      subtitle: "A\xE9rodynamisme chirurgical pour les sprinteurs",
+      description: "Technologie AeroSystem Shaping, groupe SRAM Rival eTap AXS avec capteur de puissance et roues Giant SLR 1 50 Carbon.",
+      brandSlug: "giant",
+      categorySlug: "velos-de-route",
+      basePrice: 4199,
+      imageKey: "route"
+    },
+    {
+      name: "Cannondale CAAD13 Disc 105",
+      subtitle: "Le roi incontest\xE9 de l'aluminium haute vol\xE9e",
+      description: "Alliage SmartForm C1 Premium surpassant bien des carbones, groupe Shimano 105 12V fiable et freins hydrauliques.",
+      brandSlug: "cannondale",
+      categorySlug: "velos-de-route",
+      basePrice: 1999,
+      imageKey: "route"
+    },
+    {
+      name: "Trek Domane SL 5 Gen 4",
+      subtitle: "Confort endurance et d\xE9coupleur IsoSpeed",
+      description: "D\xE9gagement de pneus jusqu'\xE0 38mm, espace de rangement int\xE9gr\xE9 dans le tube diagonal et groupe Shimano 105.",
+      brandSlug: "trek",
+      categorySlug: "velos-de-route",
+      basePrice: 2899,
+      imageKey: "route"
+    },
+    {
+      name: "Bianchi Sprint Disc 105 Di2",
+      subtitle: "La performance italienne accessible",
+      description: "Cadre carbone monocoque rac\xE9, groupe \xE9lectronique Shimano 105 Di2 et roues Velomann alloy 30mm.",
+      brandSlug: "bianchi",
+      categorySlug: "velos-de-route",
+      basePrice: 2990,
+      imageKey: "route"
+    },
+    {
+      name: "Scott Addict 30 Carbon",
+      subtitle: "G\xE9om\xE9trie endurance pour rouler toute la journ\xE9e",
+      description: "Cadre carbone HMF l\xE9ger, transmission Shimano Tiagra/105 et composants Syncros int\xE9gr\xE9s.",
+      brandSlug: "scott",
+      categorySlug: "velos-de-route",
+      basePrice: 2299,
+      imageKey: "route"
+    },
+    {
+      name: "Cube Attain C:62 SLX",
+      subtitle: "V\xE9lo endurance carbone dynamique et abordable",
+      description: "Fibres C:62, transmission Shimano 105 Di2 et freins \xE0 disques hydrauliques pour un plaisir imm\xE9diat.",
+      brandSlug: "cube",
+      categorySlug: "velos-de-route",
+      basePrice: 2499,
+      imageKey: "route"
+    },
+    {
+      name: "Lapierre Sensium 3.0 Disc",
+      subtitle: "Le v\xE9lo id\xE9al pour d\xE9buter le cyclisme sur route",
+      description: "Cadre aluminium supr\xEAme 5, fourche carbone et groupe Shimano Sora fiable et facile d'entretien.",
+      brandSlug: "lapierre",
+      categorySlug: "velos-de-route",
+      basePrice: 1199,
+      imageKey: "route"
+    },
+    {
+      name: "Giant Contend AR 1",
+      subtitle: "V\xE9lo tout-asphalte avec pneus de 32mm",
+      description: "Cadre alu ALUXX, tige de selle D-Fuse absorbant les vibrations et transmission Shimano 105.",
+      brandSlug: "giant",
+      categorySlug: "velos-de-route",
+      basePrice: 1649,
+      imageKey: "route"
+    },
+    {
+      name: "Specialized Allez Sport E5",
+      subtitle: "L\xE9g\xE8ret\xE9, g\xE9om\xE9trie moderne et polyvalence",
+      description: "Aluminium E5 haut de gamme, transmission Shimano Tiagra 10V et g\xE9om\xE9trie inspir\xE9e du Roubaix.",
+      brandSlug: "specialized",
+      categorySlug: "velos-de-route",
+      basePrice: 1499,
+      imageKey: "route"
+    },
+    {
+      name: "BMC Roadmachine Seven",
+      subtitle: "Le v\xE9lo suisse \xE0 tout faire sur bitume",
+      description: "Carbone premium Tuned Compliance Concept, groupe Shimano 105 m\xE9canique et int\xE9gration discr\xE8te des c\xE2bles.",
+      brandSlug: "bmc",
+      categorySlug: "velos-de-route",
+      basePrice: 2799,
+      imageKey: "route"
+    },
+    {
+      name: "Orbea Avant H40 Disc",
+      subtitle: "Endurance et plaisir sans compromis de budget",
+      description: "Aluminium hydroform\xE9 triple \xE9paisseur, soudures polies fa\xE7on carbone et transmission Shimano Tiagra.",
+      brandSlug: "orbea",
+      categorySlug: "velos-de-route",
+      basePrice: 1399,
+      imageKey: "route"
+    },
+    // --- VÉLOS ÉLECTRIQUES / VAE (26 à 50) ---
+    {
+      name: "Specialized Turbo Vado 5.0 IGH",
+      subtitle: "Le VAE urbain ultime : moteur 90Nm et courroie Gates",
+      description: "Moteur Specialized 2.2 fluide et puissant, batterie 710Wh pour 140km d'autonomie, moyeu Enviolo automatique et radar Garmin int\xE9gr\xE9.",
+      brandSlug: "specialized",
+      categorySlug: "velos-electriques",
+      basePrice: 4999,
+      imageKey: "electrique",
+      isFeatured: true
+    },
+    {
+      name: "Trek Allant+ 9.9S Stagger",
+      subtitle: "Speed Pedelec 45 km/h en carbone OCLV",
+      description: "Moteur Bosch Performance Speed (85 Nm), batterie PowerTube 625Wh extensible, transmission par courroie Gates CDX.",
+      brandSlug: "trek",
+      categorySlug: "velos-electriques",
+      basePrice: 6299,
+      imageKey: "electrique"
+    },
+    {
+      name: "Cannondale Moterra Neo Carbon 1",
+      subtitle: "VTTAE d'enduro surpuissant et batterie 750Wh",
+      description: "Moteur Bosch CX Smart System, d\xE9battement 160mm avec suspensions RockShox Zeb Ultimate et transmission SRAM X01 AXS.",
+      brandSlug: "cannondale",
+      categorySlug: "velos-electriques",
+      basePrice: 7499,
+      imageKey: "electrique",
+      isFeatured: true
+    },
+    {
+      name: "Cube Stereo Hybrid 140 HPC Actionteam",
+      subtitle: "La r\xE9f\xE9rence europ\xE9enne du VTTAE tout-suspendu",
+      description: "Cadre avant carbone, suspensions Fox 36 Factory Kashima, moteur Bosch CX et freins Shimano XT 4 pistons.",
+      brandSlug: "cube",
+      categorySlug: "velos-electriques",
+      basePrice: 5899,
+      imageKey: "electrique",
+      isFeatured: true
+    },
+    {
+      name: "Orbea Rise M-Team Carbon",
+      subtitle: "VTTAE l\xE9ger de 16,5 kg avec assistance naturelle Shimano EP8 RS",
+      description: "Sensation de pilotage d'un VTT musculaire avec l'assistance discr\xE8te et progressive d'un VAE d'exception.",
+      brandSlug: "orbea",
+      categorySlug: "velos-electriques",
+      basePrice: 7999,
+      imageKey: "electrique"
+    },
+    {
+      name: "Canyon Spectral:ON CF 8",
+      subtitle: "VTTAE fun, agile et batterie g\xE9ante 900Wh",
+      description: "Jusqu'\xE0 100km de singletracks engag\xE9s en montagne sans recharger. Moteur Shimano EP801 et suspensions Fox 36 Rhythm.",
+      brandSlug: "canyon",
+      categorySlug: "velos-electriques",
+      basePrice: 5499,
+      imageKey: "electrique"
+    },
+    {
+      name: "Giant Explore E+ 1 Pro",
+      subtitle: "Trekking \xE9lectrique tout confort et tout chemin",
+      description: "Moteur SyncDrive Pro 85Nm propuls\xE9 par Yamaha, batterie EnergyPak 800Wh et \xE9clairage LED puissant.",
+      brandSlug: "giant",
+      categorySlug: "velos-electriques",
+      basePrice: 3899,
+      imageKey: "electrique"
+    },
+    {
+      name: "Scott Patron eRIDE 900",
+      subtitle: "Int\xE9gration totale de l'amortisseur et moteur Bosch CX",
+      description: "Amortisseur cach\xE9 \xE0 l'int\xE9rieur du cadre carbone, cockpit monobloc Syncros et autonomie marathon avec batterie 750Wh.",
+      brandSlug: "scott",
+      categorySlug: "velos-electriques",
+      basePrice: 7299,
+      imageKey: "electrique"
+    },
+    {
+      name: "Lapierre Overvolt AM 8.7",
+      subtitle: "Le baroudeur \xE9lectrique fran\xE7ais tout-terrain",
+      description: "Cin\xE9matique anti-cabrage, moteur Bosch Performance Line CX Smart System et transmission Shimano XT 12V.",
+      brandSlug: "lapierre",
+      categorySlug: "velos-electriques",
+      basePrice: 5199,
+      imageKey: "electrique"
+    },
+    {
+      name: "BMC Fourstroke AMP LT ONE",
+      subtitle: "Le VTTAE ultral\xE9ger de cross-country",
+      description: "Moteur miniature TQ-HPR50 ultra-silencieux (300W/50Nm), cadre carbone premium et poids record sous les 16 kg.",
+      brandSlug: "bmc",
+      categorySlug: "velos-electriques",
+      basePrice: 8499,
+      imageKey: "electrique"
+    },
+    {
+      name: "Specialized Turbo Creo SL Comp Carbon",
+      subtitle: "V\xE9lo de route \xE9lectrique de 12,2 kg",
+      description: "Moteur Specialized SL 1.2 ultral\xE9ger doublant votre puissance, batterie 320Wh extensible avec Range Extender.",
+      brandSlug: "specialized",
+      categorySlug: "velos-electriques",
+      basePrice: 6200,
+      imageKey: "electrique"
+    },
+    {
+      name: "Trek Verve+ 3 Lowstep",
+      subtitle: "Enjambement bas pour un confort urbain sans \xE9gal",
+      description: "Moteur Bosch Active Line Plus silencieux, batterie 500Wh int\xE9gr\xE9e et tige de selle suspendue.",
+      brandSlug: "trek",
+      categorySlug: "velos-electriques",
+      basePrice: 2799,
+      imageKey: "electrique"
+    },
+    {
+      name: "Cube Kathmandu Hybrid Pro 750",
+      subtitle: "Le roi du voyage au long cours et du v\xE9lotaf",
+      description: "Porte-bagages soud\xE9 au cadre, garde-boues int\xE9graux, b\xE9quille renforc\xE9e et moteur Bosch CX 85Nm.",
+      brandSlug: "cube",
+      categorySlug: "velos-electriques",
+      basePrice: 3499,
+      imageKey: "electrique"
+    },
+    {
+      name: "Cannondale Compact Neo",
+      subtitle: "Le mini VAE urbain pliant et ultra-compact",
+      description: "Guidon et p\xE9dales rabattables en 3 secondes, roues 20 pouces vives et moteur Hyena 250W pour citadins exigeants.",
+      brandSlug: "cannondale",
+      categorySlug: "velos-electriques",
+      basePrice: 2199,
+      imageKey: "electrique"
+    },
+    {
+      name: "Giant DailyTour E+ 2 D",
+      subtitle: "Le citadin tout \xE9quip\xE9 avec antivol de cadre",
+      description: "Moteur SyncDrive Life 60Nm, \xE9cran couleur RideDash EVO avec navigation GPS et batterie 500Wh.",
+      brandSlug: "giant",
+      categorySlug: "velos-electriques",
+      basePrice: 2699,
+      imageKey: "electrique"
+    },
+    {
+      name: "Bianchi e-Omnia T-Type Deore",
+      subtitle: "Ligne futuriste et \xE9clairages int\xE9gr\xE9s 360\xB0",
+      description: "Ch\xE2ssis en aluminium sculptural, moteur Bosch Performance CX et feux LED int\xE9gr\xE9s visibles \xE0 500 m\xE8tres.",
+      brandSlug: "bianchi",
+      categorySlug: "velos-electriques",
+      basePrice: 3990,
+      imageKey: "electrique"
+    },
+    {
+      name: "Orbea Kemen SUV 30",
+      subtitle: "Le SUV \xE0 deux roues par\xE9 pour la ville et les pistes",
+      description: "Moteur Shimano EP8 (85Nm), pneus tout-chemin 2.25 renforc\xE9s et capacit\xE9 de remorquage exceptionnelle.",
+      brandSlug: "orbea",
+      categorySlug: "velos-electriques",
+      basePrice: 3599,
+      imageKey: "electrique"
+    },
+    {
+      name: "Scott Sub Cross eRIDE 20",
+      subtitle: "Polyvalent sport et balades le week-end",
+      description: "Position droite d\xE9contract\xE9e, fourche t\xE9lescopique Suntour et batterie Bosch PowerTube 500Wh.",
+      brandSlug: "scott",
+      categorySlug: "velos-electriques",
+      basePrice: 2899,
+      imageKey: "electrique"
+    },
+    {
+      name: "Specialized Turbo Tero 4.0",
+      subtitle: "Le VTT \xE9lectrique fait pour le quotidien et la for\xEAt",
+      description: "Moteur 2.0 (70Nm), contr\xF4le MasterMind connect\xE9 et possibilit\xE9 de monter porte-bagages et sacoches.",
+      brandSlug: "specialized",
+      categorySlug: "velos-electriques",
+      basePrice: 3999,
+      imageKey: "electrique"
+    },
+    {
+      name: "Cube Reaction Hybrid Performance 500",
+      subtitle: "Le VTT semi-rigide \xE9lectrique au tarif imbattable",
+      description: "Moteur Bosch Performance 75Nm, transmission Shimano 9 vitesses et freins \xE0 disque hydrauliques.",
+      brandSlug: "cube",
+      categorySlug: "velos-electriques",
+      basePrice: 2299,
+      imageKey: "electrique"
+    },
+    {
+      name: "Lapierre e-Explorer 6.5",
+      subtitle: "Tout \xE9quip\xE9 pour explorer ville et campagne",
+      description: "Moteur Bosch Performance Line, transmission Shimano Deore 10V et pneus Continental r\xE9sistants aux crevaisons.",
+      brandSlug: "lapierre",
+      categorySlug: "velos-electriques",
+      basePrice: 2999,
+      imageKey: "electrique"
+    },
+    {
+      name: "Canyon Pathlite:ON 7",
+      subtitle: "V\xE9lo trekking \xE9lectrique pr\xEAt pour l'aventure",
+      description: "Batterie 750Wh longue distance, freins Magura puissants et connectivit\xE9 smartphone compl\xE8te.",
+      brandSlug: "canyon",
+      categorySlug: "velos-electriques",
+      basePrice: 3399,
+      imageKey: "electrique"
+    },
+    {
+      name: "Trek District+ 1 Lowstep",
+      subtitle: "L'\xE9l\xE9gance urbaine \xE0 petit prix",
+      description: "Moteur Bosch Active Line, batterie 400Wh id\xE9ale pour les trajets domicile-travail et panier avant optionnel.",
+      brandSlug: "trek",
+      categorySlug: "velos-electriques",
+      basePrice: 2199,
+      imageKey: "electrique"
+    },
+    {
+      name: "Cannondale Adventure Neo 4",
+      subtitle: "Assise royale et suspensions ultra-moelleuses",
+      description: "Moteur Bosch, potence r\xE9glable sans outil et cadre bas facile \xE0 enjamber avec n'importe quelle tenue.",
+      brandSlug: "cannondale",
+      categorySlug: "velos-electriques",
+      basePrice: 2499,
+      imageKey: "electrique"
+    },
+    {
+      name: "Giant Talon E+ 29 Sport",
+      subtitle: "Le premier VTTAE 29 pouces id\xE9al",
+      description: "Moteur SyncDrive Core, batterie 400Wh et g\xE9om\xE9trie \xE9quilibr\xE9e pour les sentiers forestiers.",
+      brandSlug: "giant",
+      categorySlug: "velos-electriques",
+      basePrice: 1999,
+      imageKey: "electrique"
+    },
+    // --- VTT MUSCULAIRES (51 à 75) ---
+    {
+      name: "Santa Cruz Nomad CC X0 AXS",
+      subtitle: "La machine d'enduro reine des bike parks",
+      description: "Suspension VPP l\xE9gendaire de 170mm de d\xE9battement, montage mullet (29 devant / 27.5 arri\xE8re) et transmission sans fil SRAM X0 T-Type.",
+      brandSlug: "santa-cruz",
+      categorySlug: "vtt",
+      basePrice: 8799,
+      imageKey: "vtt",
+      isFeatured: true
+    },
+    {
+      name: "Specialized Epic World Cup Pro",
+      subtitle: "Le VTT de cross-country le plus rapide au monde",
+      description: "Amortisseur SIDLuxe WC d\xE9velopp\xE9 avec RockShox sans point de pivot arri\xE8re. Rendement ahurissant et poids plume de 9,8 kg.",
+      brandSlug: "specialized",
+      categorySlug: "vtt",
+      basePrice: 8990,
+      imageKey: "vtt",
+      isFeatured: true
+    },
+    {
+      name: "Trek Slash 9.9 X0 AXS Gen 6",
+      subtitle: "Enduro high-pivot avec galet de renvoi",
+      description: "Trajectoire de roue arri\xE8re id\xE9ale sur les gros chocs, carbone OCLV Mountain et bo\xEEte \xE0 gants interne.",
+      brandSlug: "trek",
+      categorySlug: "vtt",
+      basePrice: 8499,
+      imageKey: "vtt"
+    },
+    {
+      name: "Scott Spark RC World Cup EVO",
+      subtitle: "L'arme de Nino Schurter avec amortisseur int\xE9gr\xE9",
+      description: "Technologie Integrated Suspension, commande au guidon TwinLoc \xE0 3 positions et roues carbone Syncros Silverton 1.0.",
+      brandSlug: "scott",
+      categorySlug: "vtt",
+      basePrice: 7999,
+      imageKey: "vtt"
+    },
+    {
+      name: "Orbea Oiz M-Team AXS",
+      subtitle: "120mm de pur bonheur en cross-country moderne",
+      description: "Carbone OMX ultra-l\xE9ger (1740g cadre + amortisseur), suspensions Fox Factory Kashima et blocage 3 positions Squidlock.",
+      brandSlug: "orbea",
+      categorySlug: "vtt",
+      basePrice: 6299,
+      imageKey: "vtt"
+    },
+    {
+      name: "Canyon Torque CF 8",
+      subtitle: "Le freeride sans limites pour les sauts g\xE9ants",
+      description: "D\xE9battement monstrueux de 180mm avec fourche Fox 38 Performance Elite et amortisseur \xE0 ressort Fox Float X2.",
+      brandSlug: "canyon",
+      categorySlug: "vtt",
+      basePrice: 4399,
+      imageKey: "vtt"
+    },
+    {
+      name: "Cannondale Scalpel Hi-MOD 1",
+      subtitle: "Suspension FlexPivot et fourche monobras Lefty Ocho",
+      description: "La fourche monobras invers\xE9e la plus pr\xE9cise et rigide de l'histoire du VTT, groupe SRAM X0 AXS et capteur de roue int\xE9gr\xE9.",
+      brandSlug: "cannondale",
+      categorySlug: "vtt",
+      basePrice: 7499,
+      imageKey: "vtt"
+    },
+    {
+      name: "Giant Anthem Advanced Pro 29 1",
+      subtitle: "Vitesse et adh\xE9rence chirurgicale en XC marathon",
+      description: "Syst\xE8me FlexPoint Pro, g\xE9om\xE9trie agressive avec angle de direction ouvert de 67.5\xB0 et roues carbone Giant XCR 1.",
+      brandSlug: "giant",
+      categorySlug: "vtt",
+      basePrice: 4999,
+      imageKey: "vtt"
+    },
+    {
+      name: "Cube Stereo ONE55 C:68X TM",
+      subtitle: "All-mountain carbone ultral\xE9ger de 13,6 kg",
+      description: "Fourche RockShox Lyrik Ultimate 160mm, amortisseur Super Deluxe Ultimate et freins Magura MT7.",
+      brandSlug: "cube",
+      categorySlug: "vtt",
+      basePrice: 4499,
+      imageKey: "vtt"
+    },
+    {
+      name: "Lapierre Zesty CF 7.9",
+      subtitle: "Le VTT All-Mountain fran\xE7ais l\xE9gendaire",
+      description: "D\xE9battement 150mm, cin\xE9matique OST+ dynamique au p\xE9dalage et composants Shimano XT complets.",
+      brandSlug: "lapierre",
+      categorySlug: "vtt",
+      basePrice: 4299,
+      imageKey: "vtt"
+    },
+    {
+      name: "Santa Cruz Hightower C GX AXS",
+      subtitle: "Le v\xE9lo \xE0 tout faire des sentiers techniques",
+      description: "145mm de d\xE9battement VPP, bo\xEEte Glovebox \xE9tanche et garantie cadre \xE0 vie Santa Cruz.",
+      brandSlug: "santa-cruz",
+      categorySlug: "vtt",
+      basePrice: 5999,
+      imageKey: "vtt"
+    },
+    {
+      name: "Trek Fuel EX 8 Gen 6",
+      subtitle: "La r\xE9f\xE9rence du VTT de trail moderne",
+      description: "G\xE9om\xE9trie enti\xE8rement ajustable par coupelles de direction et mino-link, suspensions Fox Rhythm 150/140mm.",
+      brandSlug: "trek",
+      categorySlug: "vtt",
+      basePrice: 3899,
+      imageKey: "vtt"
+    },
+    {
+      name: "Specialized Stumpjumper EVO Comp",
+      subtitle: "Le trail bike le plus prim\xE9 de l'industrie",
+      description: "Six r\xE9glages de g\xE9om\xE9trie diff\xE9rents, compartiment SWAT dans le cadre et suspension Fox Float 36.",
+      brandSlug: "specialized",
+      categorySlug: "vtt",
+      basePrice: 4300,
+      imageKey: "vtt"
+    },
+    {
+      name: "Canyon Neuron CF 9",
+      subtitle: "Confort, motricit\xE9 et plaisir imm\xE9diat en for\xEAt",
+      description: "140mm de d\xE9battement, cadre carbone moderne et transmission SRAM GX Eagle AXS sans fil.",
+      brandSlug: "canyon",
+      categorySlug: "vtt",
+      basePrice: 3599,
+      imageKey: "vtt"
+    },
+    {
+      name: "Giant Trance X Advanced Pro 29 2",
+      subtitle: "Le v\xE9lo polyvalent par excellence",
+      description: "Cadre carbone Advanced, Flip Chip pour varier l'angle de selle et suspensions Fox 150/135mm.",
+      brandSlug: "giant",
+      categorySlug: "vtt",
+      basePrice: 3999,
+      imageKey: "vtt"
+    },
+    {
+      name: "Cube Reaction C:62 Race",
+      subtitle: "Semi-rigide carbone taill\xE9 pour les podiums",
+      description: "Poids de 10,3 kg, fourche Fox 32 Float SC et transmission Shimano XT 12 vitesses.",
+      brandSlug: "cube",
+      categorySlug: "vtt",
+      basePrice: 2099,
+      imageKey: "vtt"
+    },
+    {
+      name: "Orbea Alma M30 Carbon",
+      subtitle: "Le plaisir pur du semi-rigide vif et dynamique",
+      description: "Carbone OMR, fourche RockShox Judy Silver 100mm avec blocage au guidon et groupe Shimano Deore/XT.",
+      brandSlug: "orbea",
+      categorySlug: "vtt",
+      basePrice: 1999,
+      imageKey: "vtt"
+    },
+    {
+      name: "Trek Procaliber 9.5",
+      subtitle: "D\xE9coupleur IsoSpeed absorbant les secousses de la piste",
+      description: "Le confort d'un tout-suspendu avec le rendement et la simplicit\xE9 d'un semi-rigide carbone.",
+      brandSlug: "trek",
+      categorySlug: "vtt",
+      basePrice: 1899,
+      imageKey: "vtt"
+    },
+    {
+      name: "Cannondale Trail SE 2",
+      subtitle: "Semi-rigide engag\xE9 avec fourche de 120mm",
+      description: "Tige de selle t\xE9lescopique de s\xE9rie, pneus larges 2.3 et freins hydrauliques puissants.",
+      brandSlug: "cannondale",
+      categorySlug: "vtt",
+      basePrice: 1499,
+      imageKey: "vtt"
+    },
+    {
+      name: "Scott Aspect 910",
+      subtitle: "Le VTT sport et loisir id\xE9al pour d\xE9buter",
+      description: "Cadre en alliage 6061, fourche RockShox Judy Silver et transmission SRAM SX Eagle 12V.",
+      brandSlug: "scott",
+      categorySlug: "vtt",
+      basePrice: 1099,
+      imageKey: "vtt"
+    },
+    {
+      name: "Giant Talon 0",
+      subtitle: "Le semi-rigide accessible le plus fiable",
+      description: "Fourche \xE0 air SXC32 avec rebond r\xE9glable et groupe Shimano Deore 1x12 vitesses.",
+      brandSlug: "giant",
+      categorySlug: "vtt",
+      basePrice: 949,
+      imageKey: "vtt"
+    },
+    {
+      name: "Lapierre Edge 7.9",
+      subtitle: "G\xE9om\xE9trie moderne pour apprendre le VTT en confiance",
+      description: "Roues 29 pouces franchissant tous les obstacles et freins Shimano MT200 progressifs.",
+      brandSlug: "lapierre",
+      categorySlug: "vtt",
+      basePrice: 899,
+      imageKey: "vtt"
+    },
+    {
+      name: "Cube Aim SLX",
+      subtitle: "Design soign\xE9 avec passages de c\xE2bles int\xE9gr\xE9s",
+      description: "Transmission Shimano 2x9 vitesses et fourche t\xE9lescopique avec blocage au guidon.",
+      brandSlug: "cube",
+      categorySlug: "vtt",
+      basePrice: 699,
+      imageKey: "vtt"
+    },
+    {
+      name: "Trek Marlin 5 Gen 3",
+      subtitle: "Le best-seller mondial du VTT polyvalent",
+      description: "Pattes de fixation pour b\xE9quille et porte-bagages, freins \xE0 disque hydrauliques Tektro.",
+      brandSlug: "trek",
+      categorySlug: "vtt",
+      basePrice: 599,
+      imageKey: "vtt"
+    },
+    {
+      name: "Specialized Rockhopper Comp 29",
+      subtitle: "La l\xE9gende du VTT r\xE9invent\xE9e pour tous",
+      description: "Cadre aluminium A1 Premium l\xE9ger et r\xE9sistant, transmission MicroSHIFT 1x9 vitesses avec embrayage.",
+      brandSlug: "specialized",
+      categorySlug: "vtt",
+      basePrice: 650,
+      imageKey: "vtt"
+    },
+    // --- VÉLOS GRAVEL & AVENTURE (76 à 90) ---
+    {
+      name: "Canyon Grizl CF SLX 8 Di2",
+      subtitle: "Le gravel taill\xE9 pour l'exp\xE9dition bikepacking extr\xEAme",
+      description: "D\xE9gagement pneumatique ph\xE9nom\xE9nal jusqu'\xE0 50mm, groupe Shimano GRX Di2 et multiples points de fixation.",
+      brandSlug: "canyon",
+      categorySlug: "gravel",
+      basePrice: 4799,
+      imageKey: "gravel",
+      isFeatured: true
+    },
+    {
+      name: "Specialized Diverge STR Pro",
+      subtitle: "Suspension Future Shock avant et arri\xE8re",
+      description: "La r\xE9volution du gravel : d\xE9battement sans flexion de cadre pour voler au-dessus des cailloux sans fatigue.",
+      brandSlug: "specialized",
+      categorySlug: "gravel",
+      basePrice: 7999,
+      imageKey: "gravel",
+      isFeatured: true
+    },
+    {
+      name: "Trek Checkpoint SLR 7 AXS",
+      subtitle: "Le gravel taill\xE9 pour la comp\xE9tition Unbound",
+      description: "Carbone OCLV s\xE9rie 700, bo\xEEte de rangement interne et transmission \xE9lectronique SRAM Force AXS.",
+      brandSlug: "trek",
+      categorySlug: "gravel",
+      basePrice: 6499,
+      imageKey: "gravel"
+    },
+    {
+      name: "Cannondale Topstone Carbon 2 Lefty",
+      subtitle: "Fourche t\xE9lescopique Lefty Oliver et suspension Kingpin",
+      description: "L'amortissement le plus doux du march\xE9 gravel. 30mm de d\xE9battement sans amortisseur lourd.",
+      brandSlug: "cannondale",
+      categorySlug: "gravel",
+      basePrice: 4899,
+      imageKey: "gravel"
+    },
+    {
+      name: "Giant Revolt Advanced Pro 1",
+      subtitle: "L\xE9g\xE8ret\xE9 et adaptabilit\xE9 d'empattement Flip Chip",
+      description: "Tige de selle et cintre D-Fuse att\xE9nuant les chocs, groupe SRAM Rival eTap AXS et roues carbone CXR 1.",
+      brandSlug: "giant",
+      categorySlug: "gravel",
+      basePrice: 4299,
+      imageKey: "gravel"
+    },
+    {
+      name: "Bianchi Impulso Pro GRX 820",
+      subtitle: "Vitesse et a\xE9rodynamisme gravel \xE0 l'italienne",
+      description: "Design inspir\xE9 des v\xE9los de route de comp\xE9tition pour rouler vite sur pistes blanches et asphalte.",
+      brandSlug: "bianchi",
+      categorySlug: "gravel",
+      basePrice: 3790,
+      imageKey: "gravel"
+    },
+    {
+      name: "Scott Addict Gravel 20",
+      subtitle: "Int\xE9gration absolue des c\xE2bles et g\xE9om\xE9trie moderne",
+      description: "Transmission sans fil SRAM Rival eTap AXS et pneus Schwalbe G-One Bite 45mm ultra-adh\xE9rents.",
+      brandSlug: "scott",
+      categorySlug: "gravel",
+      basePrice: 3499,
+      imageKey: "gravel"
+    },
+    {
+      name: "BMC Kaius 01 Three",
+      subtitle: "Gravel a\xE9ro ultra-rapide taill\xE9 pour la course",
+      description: "Cockpit monobloc fin, stratification carbone sp\xE9cifique et transmission SRAM Rival AXS.",
+      brandSlug: "bmc",
+      categorySlug: "gravel",
+      basePrice: 5299,
+      imageKey: "gravel"
+    },
+    {
+      name: "Orbea Terra M30TEAM",
+      subtitle: "Personnalisable et espace de rangement Lockr dans le cadre",
+      description: "Carbone OMR, bo\xEEte \xE0 outils int\xE9gr\xE9e dans le tube diagonal et groupe Shimano GRX 2x12 vitesses.",
+      brandSlug: "orbea",
+      categorySlug: "gravel",
+      basePrice: 3199,
+      imageKey: "gravel"
+    },
+    {
+      name: "Cube Nuroad C:62 Race",
+      subtitle: "Le champion du rapport prix/prestations gravel",
+      description: "Cadre carbone C:62 l\xE9ger de 1150g, groupe Shimano GRX 810 et roues Newmen Evolution SL X.R.25.",
+      brandSlug: "cube",
+      categorySlug: "gravel",
+      basePrice: 2699,
+      imageKey: "gravel"
+    },
+    {
+      name: "Lapierre Crosshill 5.0",
+      subtitle: "Le voyageur intr\xE9pide en aluminium",
+      description: "Fourche carbone avec \u0153illets pour sacoches de fourche et groupe complet Shimano GRX.",
+      brandSlug: "lapierre",
+      categorySlug: "gravel",
+      basePrice: 1999,
+      imageKey: "gravel"
+    },
+    {
+      name: "Canyon Grail CF SL 7",
+      subtitle: "Le gravel a\xE9ro avec cintre Double Decker innovant",
+      description: "Filtration des vibrations exceptionnelle et r\xE9activit\xE9 fulgurante lors des relances.",
+      brandSlug: "canyon",
+      categorySlug: "gravel",
+      basePrice: 2499,
+      imageKey: "gravel"
+    },
+    {
+      name: "Trek Checkpoint ALR 5",
+      subtitle: "Aluminium robuste garanti \xE0 vie pour toutes vos aventures",
+      description: "Carbone au niveau de la fourche, transmission Shimano GRX 11V et passages pour garde-boues int\xE9graux.",
+      brandSlug: "trek",
+      categorySlug: "gravel",
+      basePrice: 2299,
+      imageKey: "gravel"
+    },
+    {
+      name: "Cannondale Topstone 1 Alloy",
+      subtitle: "G\xE9om\xE9trie OutFront pour une stabilit\xE9 sans faille",
+      description: "Freins Shimano GRX hydrauliques, axes traversants et compatibilit\xE9 tige de selle t\xE9lescopique.",
+      brandSlug: "cannondale",
+      categorySlug: "gravel",
+      basePrice: 1899,
+      imageKey: "gravel"
+    },
+    {
+      name: "Cube Nuroad Pro",
+      subtitle: "Le gravel d'acc\xE8s id\xE9al pour s'\xE9vader du bitume",
+      description: "Transmission Shimano Tiagra/GRX, freins m\xE9caniques fiables et pneus Schwalbe 40mm.",
+      brandSlug: "cube",
+      categorySlug: "gravel",
+      basePrice: 1099,
+      imageKey: "gravel"
+    },
+    // --- VÉLOS URBAINS, FIXIE & CARGO (91 à 100) ---
+    {
+      name: "Canyon Commuter 7",
+      subtitle: "Le v\xE9lotaf high-tech \xE0 courroie et vitesses dans le moyeu",
+      description: "Courroie carbone Gates CDX propre et sans graisse, moyeu Shimano Alfine 11 vitesses et feux Supernova surpuissants.",
+      brandSlug: "canyon",
+      categorySlug: "velos-urbains",
+      basePrice: 1799,
+      imageKey: "urbain",
+      isFeatured: true
+    },
+    {
+      name: "Cannondale Bad Boy 1",
+      subtitle: "L'ic\xF4ne urbaine noire mate avec fourche Lefty LightPipe",
+      description: "Bandeau LED blanc int\xE9gr\xE9 dans la fourche avant monobras, LED rouge dans la tige de selle et courroie Gates.",
+      brandSlug: "cannondale",
+      categorySlug: "velos-urbains",
+      basePrice: 2099,
+      imageKey: "urbain",
+      isFeatured: true
+    },
+    {
+      name: "BMC 257 AL ONE",
+      subtitle: "Design minimaliste suisse pour citadins styl\xE9s",
+      description: "Cadre aluminium premium bross\xE9, \xE9clairages int\xE9gr\xE9s StVZO et moyeu Shimano Alfine 8.",
+      brandSlug: "bmc",
+      categorySlug: "velos-urbains",
+      basePrice: 1899,
+      imageKey: "urbain"
+    },
+    {
+      name: "Specialized Sirrus X 4.0",
+      subtitle: "Le v\xE9lo fitness rapide sur route et sentiers du parc",
+      description: "Suspension Future Shock 1.5 sous la potence, transmission 1x11 vitesses SRAM et pneus Pathfinder polyvalents.",
+      brandSlug: "specialized",
+      categorySlug: "velos-urbains",
+      basePrice: 1499,
+      imageKey: "urbain"
+    },
+    {
+      name: "Trek FX 3 Disc",
+      subtitle: "L\xE9g\xE8ret\xE9, rapidit\xE9 et efficacit\xE9 pour vos trajets quotidiens",
+      description: "Fourche carbone absorbant les irr\xE9gularit\xE9s de la chauss\xE9e, cintre ergonomique IsoZone et transmission 1x10V.",
+      brandSlug: "trek",
+      categorySlug: "velos-urbains",
+      basePrice: 999,
+      imageKey: "urbain"
+    },
+    {
+      name: "Giant Escape Disc 1",
+      subtitle: "Fiable, \xE9quilibr\xE9 et facile \xE0 vivre en ville",
+      description: "Cadre aluminium ALUXX l\xE9ger, freins \xE0 disque hydrauliques puissants par temps de pluie.",
+      brandSlug: "giant",
+      categorySlug: "velos-urbains",
+      basePrice: 849,
+      imageKey: "urbain"
+    },
+    {
+      name: "Cube Hyde Pro",
+      subtitle: "Transmission par courroie sans entretien et sans cambouis",
+      description: "Moyeu Nexus 8 vitesses, pneus ballon Schwalbe Big Apple pour amortir les pav\xE9s et freins Shimano.",
+      brandSlug: "cube",
+      categorySlug: "velos-urbains",
+      basePrice: 1099,
+      imageKey: "urbain"
+    },
+    {
+      name: "Orbea Carpe 20",
+      subtitle: "Ligne \xE9pur\xE9e, \xE9l\xE9gance urbaine et g\xE9om\xE9trie agile",
+      description: "Cadre alu garanti \xE0 vie, 9 vitesses Shimano et \xE9clairages avant/arri\xE8re de s\xE9curit\xE9.",
+      brandSlug: "orbea",
+      categorySlug: "velos-urbains",
+      basePrice: 799,
+      imageKey: "urbain"
+    },
+    {
+      name: "Trek Dual Sport 2 Gen 5",
+      subtitle: "Le v\xE9lo hybride \xE0 l'aise partout",
+      description: "Pneus tout-chemin 650b confortables, c\xE2blage interne et fixations int\xE9gr\xE9es pour garde-boues et sacoches.",
+      brandSlug: "trek",
+      categorySlug: "velos-urbains",
+      basePrice: 749,
+      imageKey: "urbain"
+    },
+    {
+      name: "Lapierre Shaper 1.0",
+      subtitle: "Le v\xE9lo de ville sportif accessible \xE0 tous",
+      description: "Cadre aluminium avec position de conduite relev\xE9e et rassurante, parfait pour garder la forme en ville.",
+      brandSlug: "lapierre",
+      categorySlug: "velos-urbains",
+      basePrice: 549,
+      imageKey: "urbain"
+    }
+  ];
+  const frameSizes = [
+    { name: "Taille S (1m60 - 1m70)", skuSuffix: "S", stock: 4 },
+    { name: "Taille M (1m70 - 1m80)", skuSuffix: "M", stock: 7 },
+    { name: "Taille L (1m80 - 1m90)", skuSuffix: "L", stock: 6 },
+    { name: "Taille XL (1m88 - 2m00)", skuSuffix: "XL", stock: 3 }
+  ];
+  const defaultBrandId = Array.from(brandMap.values())[0];
+  const defaultCategoryId = Array.from(categoryMap.values())[0];
+  for (let index = 0; index < bikesList.length; index++) {
+    const b = bikesList[index];
+    if (!b) continue;
+    const slug = b.name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    const brandId = brandMap.get(b.brandSlug) ?? defaultBrandId;
+    const categoryId = categoryMap.get(b.categorySlug) ?? defaultCategoryId;
+    const product = await prisma.product.upsert({
+      where: { slug },
+      update: {
+        name: b.name,
+        subtitle: b.subtitle,
+        description: b.description,
+        basePrice: b.basePrice,
+        currency: "EUR",
+        isFeatured: b.isFeatured ?? index < 8,
+        brandId,
+        categoryId
+      },
+      create: {
+        name: b.name,
+        slug,
+        subtitle: b.subtitle,
+        description: b.description,
+        basePrice: b.basePrice,
+        currency: "EUR",
+        isFeatured: b.isFeatured ?? index < 8,
         isActive: true,
-        isFeatured: item.isFeatured,
-        salesCount: item.salesCount,
-        images: {
-          create: item.images
-        }
+        brandId,
+        categoryId
       }
     });
-    for (const v of item.variants) {
-      const variant = await prisma.productVariant.create({
-        data: {
+    const imgList = bikeImages[b.imageKey];
+    const imgUrl = imgList[index % imgList.length] ?? imgList[0];
+    await prisma.productImage.deleteMany({ where: { productId: product.id } });
+    await prisma.productImage.create({
+      data: {
+        productId: product.id,
+        url: imgUrl,
+        altText: `${b.name} - Vue studio profil`,
+        sortOrder: 0,
+        isPrimary: true
+      }
+    });
+    for (const size of frameSizes) {
+      const sku = `VELO-${String(index + 1).padStart(3, "0")}-${size.skuSuffix}`;
+      const variant = await prisma.productVariant.upsert({
+        where: { sku },
+        update: {
+          name: size.name,
+          size: size.skuSuffix,
+          price: b.basePrice,
+          model: b.subtitle
+        },
+        create: {
           productId: product.id,
-          sku: v.sku,
-          name: v.name,
-          size: v.size,
-          color: v.color,
-          colorHex: v.colorHex,
-          model: v.model,
-          price: v.price,
-          compareAtPrice: item.compareAtPrice,
+          sku,
+          name: size.name,
+          size: size.skuSuffix,
+          price: b.basePrice,
+          model: b.subtitle,
           isActive: true
         }
       });
-      const inventory = await prisma.inventory.create({
-        data: {
+      const inv = await prisma.inventory.upsert({
+        where: { variantId: variant.id },
+        update: { quantity: size.stock, reserved: 0 },
+        create: {
           variantId: variant.id,
-          quantity: v.stock,
-          reserved: 0,
-          lowStockThreshold: 5
+          quantity: size.stock,
+          reserved: 0
         }
       });
-      await prisma.inventoryMovement.create({
-        data: {
-          inventoryId: inventory.id,
-          type: import_client.InventoryMovementType.INITIAL,
-          quantityDelta: v.stock,
-          reason: "Stock initial de d\xE9marrage"
-        }
+      const existingMovement = await prisma.inventoryMovement.findFirst({
+        where: { inventoryId: inv.id, type: import_client.InventoryMovementType.INITIAL }
       });
+      if (!existingMovement) {
+        await prisma.inventoryMovement.create({
+          data: {
+            inventoryId: inv.id,
+            quantityDelta: size.stock,
+            type: import_client.InventoryMovementType.INITIAL,
+            reason: "Stock initial arrivage v\xE9los 2026"
+          }
+        });
+      }
+    }
+    if ((index + 1) % 20 === 0 || index === bikesList.length - 1) {
+      console.log(`[seed] Processed ${index + 1}/${bikesList.length} bikes.`);
     }
   }
   await prisma.coupon.upsert({
-    where: { code: "WELCOME10" },
-    update: {},
-    create: {
-      code: "WELCOME10",
-      description: "10% de r\xE9duction sur votre premi\xE8re commande d\xE8s 30 000 FCFA.",
+    where: { code: "BIKE10" },
+    update: {
       discountType: import_client.DiscountType.PERCENTAGE,
       discountValue: 10,
-      minOrderAmount: 3e4,
-      maxDiscountAmount: 25e3,
-      maxUses: 500,
-      perUserLimit: 1,
+      minOrderAmount: 300,
+      isActive: true
+    },
+    create: {
+      code: "BIKE10",
+      description: "10% de r\xE9duction imm\xE9diate d\xE8s 300 \u20AC d'achat sur tous les v\xE9los",
+      discountType: import_client.DiscountType.PERCENTAGE,
+      discountValue: 10,
+      minOrderAmount: 300,
       isActive: true
     }
   });
-  console.log("[seed] Database seed completed successfully.");
+  console.log("[seed] Database seed completed successfully: 100 bikes ready in EUR!");
 }
-main().catch((error) => {
-  console.error("[seed] Error:", error);
+main().catch((e) => {
+  console.error("[seed] Error:", e);
   process.exit(1);
 }).finally(async () => {
   await prisma.$disconnect();

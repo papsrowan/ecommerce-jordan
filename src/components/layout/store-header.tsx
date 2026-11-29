@@ -85,10 +85,12 @@ export function StoreHeader() {
   }
 
   const navLinks = [
-    { href: "/products", label: "Catalogue" },
-    { href: "/categories/sneakers", label: "Sneakers" },
-    { href: "/categories/streetwear", label: "Streetwear" },
-    { href: "/categories/accessoires", label: "Accessoires" },
+    { href: "/products", label: "Tous les Vélos" },
+    { href: "/categories/velos-electriques", label: "Électriques (VAE)" },
+    { href: "/categories/vtt", label: "VTT" },
+    { href: "/categories/velos-de-route", label: "Route" },
+    { href: "/categories/gravel", label: "Gravel" },
+    { href: "/categories/velos-urbains", label: "Urbains" },
   ];
 
   return (
@@ -97,9 +99,10 @@ export function StoreHeader() {
         <div className="flex items-center gap-8">
           <Link
             href="/"
-            className="text-lg font-bold tracking-tight text-foreground"
+            className="text-lg font-extrabold tracking-tight text-foreground flex items-center gap-1.5"
           >
-            JORDAN<span className="text-accent">.</span>STORE
+            <span className="text-xl">🚲</span>
+            <span>VELO</span><span className="text-primary font-black">PRESTIGE</span>
           </Link>
 
           <nav

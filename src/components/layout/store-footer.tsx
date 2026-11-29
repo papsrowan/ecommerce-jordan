@@ -6,44 +6,53 @@ export function StoreFooter() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <span className="text-base font-bold tracking-tight">
-              JORDAN<span className="text-accent">.</span>STORE
+            <span className="text-base font-extrabold tracking-tight flex items-center gap-1.5">
+              <span className="text-lg">🚲</span>
+              <span>VELO</span><span className="text-primary font-black">PRESTIGE</span>
             </span>
             <p className="mt-3 text-sm text-muted-foreground">
-              Sélection authentifiée de sneakers, streetwear et accessoires
-              premium. Expédition rapide et suivi en temps réel.
+              L&apos;atelier du cycle haut de gamme : 100 vélos d&apos;exception sélectionnés
+              parmi les plus grandes marques mondiales. Paiement sécurisé par carte bancaire.
             </p>
           </div>
           <div>
-            <h3 className="text-sm font-semibold">Boutique</h3>
+            <h3 className="text-sm font-semibold">Gamme Vélos</h3>
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
               <li>
                 <Link href="/products" className="hover:text-foreground">
-                  Tous les produits
+                  Les 100 modèles
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/categories/sneakers"
+                  href="/categories/velos-electriques"
                   className="hover:text-foreground"
                 >
-                  Sneakers
+                  Vélos Électriques (VAE)
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/categories/streetwear"
+                  href="/categories/vtt"
                   className="hover:text-foreground"
                 >
-                  Streetwear
+                  VTT (Tout-Terrain)
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/categories/accessoires"
+                  href="/categories/velos-de-route"
                   className="hover:text-foreground"
                 >
-                  Accessoires
+                  Vélos de Route & Course
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/categories/gravel"
+                  className="hover:text-foreground"
+                >
+                  Gravel & Aventure
                 </Link>
               </li>
             </ul>

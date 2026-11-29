@@ -5,7 +5,7 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function formatMoney(amount: number, currency = "XAF"): string {
+export function formatMoney(amount: number, currency = "EUR"): string {
   if (currency === "XAF") {
     return `${new Intl.NumberFormat("fr-FR", {
       maximumFractionDigits: 0,
@@ -14,9 +14,10 @@ export function formatMoney(amount: number, currency = "XAF"): string {
 
   return new Intl.NumberFormat("fr-FR", {
     style: "currency",
-    currency,
-    maximumFractionDigits: currency === "EUR" || currency === "USD" ? 2 : 0,
-  }).format(amount / 100);
+    currency: currency || "EUR",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
 }
 
 export function slugify(input: string): string {
