@@ -8,6 +8,8 @@ import {
 } from "@/modules/catalog/catalog.service";
 import { Skeleton } from "@/components/ui/skeleton";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "Catalogue — Jordan Store",
   description:

@@ -7,6 +7,8 @@ import { StoreFooter } from "@/components/layout/store-footer";
 import { ProductCard } from "@/components/storefront/product-card";
 import { getStoreHomeData } from "@/modules/catalog/catalog.service";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "Jordan Store — Sneakers & Streetwear",
   description:

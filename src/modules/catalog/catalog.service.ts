@@ -61,60 +61,78 @@ export function serializeProductCard(product: ProductCardEntity) {
 }
 
 export async function getStoreHomeData() {
-  const [settings, categories, featuredProducts, bestSellers, newArrivals] =
-    await Promise.all([
-      prisma.storeSetting.findUnique({ where: { id: "default" } }),
-      prisma.category.findMany({
-        where: { isActive: true, parentId: null },
-        include: {
-          children: {
-            where: { isActive: true },
-            orderBy: { sortOrder: "asc" },
+  try {
+    const [settings, categories, featuredProducts, bestSellers, newArrivals] =
+      await Promise.all([
+        prisma.storeSetting.findUnique({ where: { id: "default" } }),
+        prisma.category.findMany({
+          where: { isActive: true, parentId: null },
+          include: {
+            children: {
+              where: { isActive: true },
+              orderBy: { sortOrder: "asc" },
+            },
           },
-        },
-        orderBy: { sortOrder: "asc" },
-      }),
-      prisma.product.findMany({
-        where: { isActive: true, isFeatured: true },
-        include: productCardInclude,
-        orderBy: { createdAt: "desc" },
-        take: 4,
-      }),
-      prisma.product.findMany({
-        where: { isActive: true },
-        include: productCardInclude,
-        orderBy: { salesCount: "desc" },
-        take: 4,
-      }),
-      prisma.product.findMany({
-        where: { isActive: true },
-        include: productCardInclude,
-        orderBy: { createdAt: "desc" },
-        take: 4,
-      }),
-    ]);
+          orderBy: { sortOrder: "asc" },
+        }),
+        prisma.product.findMany({
+          where: { isActive: true, isFeatured: true },
+          include: productCardInclude,
+          orderBy: { createdAt: "desc" },
+          take: 4,
+        }),
+        prisma.product.findMany({
+          where: { isActive: true },
+          include: productCardInclude,
+          orderBy: { salesCount: "desc" },
+          take: 4,
+        }),
+        prisma.product.findMany({
+          where: { isActive: true },
+          include: productCardInclude,
+          orderBy: { createdAt: "desc" },
+          take: 4,
+        }),
+      ]);
 
-  return {
-    settings,
-    categories,
-    featuredProducts: featuredProducts.map(serializeProductCard),
-    bestSellers: bestSellers.map(serializeProductCard),
-    newArrivals: newArrivals.map(serializeProductCard),
-  };
+    return {
+      settings,
+      categories,
+      featuredProducts: featuredProducts.map(serializeProductCard),
+      bestSellers: bestSellers.map(serializeProductCard),
+      newArrivals: newArrivals.map(serializeProductCard),
+    };
+  } catch (error) {
+    console.warn(
+      "[getStoreHomeData] Database unavailable (e.g. build step), fallback to empty state.",
+      error,
+    );
+    return {
+      settings: null,
+      categories: [],
+      featuredProducts: [],
+      bestSellers: [],
+      newArrivals: [],
+    };
+  }
 }
 
 export async function listCategoriesTree() {
-  return prisma.category.findMany({
-    where: { isActive: true, parentId: null },
-    include: {
-      children: {
-        where: { isActive: true },
-        orderBy: { sortOrder: "asc" },
+  try {
+    return await prisma.category.findMany({
+      where: { isActive: true, parentId: null },
+      include: {
+        children: {
+          where: { isActive: true },
+          orderBy: { sortOrder: "asc" },
+        },
+        _count: { select: { products: true } },
       },
-      _count: { select: { products: true } },
-    },
-    orderBy: { sortOrder: "asc" },
-  });
+      orderBy: { sortOrder: "asc" },
+    });
+  } catch {
+    return [];
+  }
 }
 
 export async function getCategoryBySlug(slug: string) {
@@ -137,10 +155,14 @@ export async function getCategoryBySlug(slug: string) {
 }
 
 export async function listActiveBrands() {
-  return prisma.brand.findMany({
-    where: { isActive: true },
-    orderBy: { name: "asc" },
-  });
+  try {
+    return await prisma.brand.findMany({
+      where: { isActive: true },
+      orderBy: { name: "asc" },
+    });
+  } catch {
+    return [];
+  }
 }
 
 export async function listCatalogProducts(query: CatalogQueryInput) {
