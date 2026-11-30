@@ -37,8 +37,7 @@ export class StripeAdapter implements PaymentAdapter {
   async initiate(params: InitiatePaymentParams): Promise<InitiatePaymentResult> {
     const secretKey = this.getSecretKey();
 
-    // Stripe attend les montants en sous-unités pour les devises à décimales (ex: centimes pour EUR/USD),
-    // mais pour le XAF (zéro-décimale), le montant est direct.
+    // Stripe attend les montants en centimes pour l'EUR
     const isZeroDecimal = ["XAF", "XOF", "JPY"].includes(
       params.currency.toUpperCase(),
     );
@@ -46,17 +45,32 @@ export class StripeAdapter implements PaymentAdapter {
       ? Math.round(params.amount)
       : Math.round(params.amount * 100);
 
+    const appUrl = (
+      process.env.APP_URL ||
+      process.env.NEXT_PUBLIC_APP_URL ||
+      "http://148.230.113.252"
+    ).replace(/\/$/, "");
+
+    const successUrl =
+      params.returnUrl ??
+      `${appUrl}/checkout/status/${params.orderNumber}?session_id={CHECKOUT_SESSION_ID}`;
+    const cancelUrl = params.cancelUrl ?? `${appUrl}/checkout?canceled=true`;
+
     const bodyParams = new URLSearchParams({
-      amount: String(stripeAmount),
-      currency: params.currency.toLowerCase(),
+      mode: "payment",
+      "payment_method_types[0]": "card",
+      "line_items[0][price_data][currency]": params.currency.toLowerCase(),
+      "line_items[0][price_data][unit_amount]": String(stripeAmount),
+      "line_items[0][price_data][product_data][name]": `Commande ${params.orderNumber} — Destockage Pro`,
+      "line_items[0][quantity]": "1",
+      customer_email: params.customerEmail,
       "metadata[orderId]": params.orderId,
       "metadata[orderNumber]": params.orderNumber,
-      receipt_email: params.customerEmail,
-      description: `Commande ${params.orderNumber} - Jordan Store`,
-      "automatic_payment_methods[enabled]": "true",
+      success_url: successUrl,
+      cancel_url: cancelUrl,
     });
 
-    const response = await fetch("https://api.stripe.com/v1/payment_intents", {
+    const response = await fetch("https://api.stripe.com/v1/checkout/sessions", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${secretKey}`,
@@ -67,19 +81,19 @@ export class StripeAdapter implements PaymentAdapter {
 
     const data = (await response.json()) as {
       id?: string;
-      client_secret?: string;
+      url?: string;
       error?: { message: string };
     };
 
     if (!response.ok || !data.id) {
       throw AppError.badRequest(
-        `Erreur Stripe: ${data?.error?.message ?? "Impossible d'initier le paiement"}`,
+        `Erreur Stripe: ${data?.error?.message ?? "Impossible d'initier la session de paiement"}`,
       );
     }
 
     return {
       providerRef: data.id,
-      clientSecret: data.client_secret,
+      checkoutUrl: data.url,
       rawResponse: data as Record<string, unknown>,
     };
   }
@@ -87,19 +101,23 @@ export class StripeAdapter implements PaymentAdapter {
   async verify(providerRef: string): Promise<VerifyPaymentResult> {
     const secretKey = this.getSecretKey();
 
-    const response = await fetch(
-      `https://api.stripe.com/v1/payment_intents/${providerRef}`,
-      {
-        headers: { Authorization: `Bearer ${secretKey}` },
-      },
-    );
+    const isCheckoutSession = providerRef.startsWith("cs_");
+    const endpoint = isCheckoutSession
+      ? `https://api.stripe.com/v1/checkout/sessions/${providerRef}`
+      : `https://api.stripe.com/v1/payment_intents/${providerRef}`;
+
+    const response = await fetch(endpoint, {
+      headers: { Authorization: `Bearer ${secretKey}` },
+    });
 
     const data = (await response.json()) as {
       id: string;
       status: string;
-      amount_received: number;
-      currency: string;
-      created: number;
+      payment_status?: string;
+      amount_total?: number;
+      amount_received?: number;
+      currency?: string;
+      created?: number;
       last_payment_error?: { message: string };
     };
 
@@ -108,33 +126,41 @@ export class StripeAdapter implements PaymentAdapter {
         status: PaymentStatus.FAILED,
         providerRef,
         amountPaid: 0,
-        currency: "XAF",
+        currency: "EUR",
         failureReason: data.last_payment_error?.message ?? "Paiement introuvable",
       };
     }
 
     let status: PaymentStatus = PaymentStatus.PENDING;
-    if (data.status === "succeeded") {
-      status = PaymentStatus.SUCCEEDED;
-    } else if (
-      data.status === "canceled" ||
-      data.status === "requires_payment_method"
-    ) {
-      status = data.status === "canceled" ? PaymentStatus.CANCELLED : PaymentStatus.FAILED;
+    if (isCheckoutSession) {
+      if (data.payment_status === "paid") {
+        status = PaymentStatus.SUCCEEDED;
+      } else if (data.status === "expired") {
+        status = PaymentStatus.CANCELLED;
+      }
+    } else {
+      if (data.status === "succeeded") {
+        status = PaymentStatus.SUCCEEDED;
+      } else if (
+        data.status === "canceled" ||
+        data.status === "requires_payment_method"
+      ) {
+        status = data.status === "canceled" ? PaymentStatus.CANCELLED : PaymentStatus.FAILED;
+      }
     }
 
-    const isZeroDecimal = ["XAF", "XOF", "JPY"].includes(
-      data.currency.toUpperCase(),
-    );
-    const amountPaid = isZeroDecimal
-      ? data.amount_received
-      : data.amount_received / 100;
+    const rawAmount = isCheckoutSession
+      ? data.amount_total ?? 0
+      : data.amount_received ?? 0;
+    const currency = (data.currency ?? "EUR").toUpperCase();
+    const isZeroDecimal = ["XAF", "XOF", "JPY"].includes(currency);
+    const amountPaid = isZeroDecimal ? rawAmount : rawAmount / 100;
 
     return {
       status,
       providerRef: data.id,
       amountPaid,
-      currency: data.currency.toUpperCase(),
+      currency,
       paidAt: data.created ? new Date(data.created * 1000) : null,
       failureReason: data.last_payment_error?.message ?? null,
       rawResponse: data as Record<string, unknown>,
@@ -186,21 +212,29 @@ export class StripeAdapter implements PaymentAdapter {
         object: {
           id: string;
           metadata?: { orderId?: string };
+          payment_status?: string;
+          status?: string;
         };
       };
     };
 
-    const paymentIntent = event.data?.object;
-    const orderId = paymentIntent?.metadata?.orderId ?? null;
-    const providerRef = paymentIntent?.id ?? null;
+    const sessionOrIntent = event.data?.object;
+    const orderId = sessionOrIntent?.metadata?.orderId ?? null;
+    const providerRef = sessionOrIntent?.id ?? null;
 
     let status: PaymentStatus | undefined;
-    if (event.type === "payment_intent.succeeded") {
+    if (
+      event.type === "checkout.session.completed" ||
+      event.type === "payment_intent.succeeded"
+    ) {
       status = PaymentStatus.SUCCEEDED;
+    } else if (
+      event.type === "checkout.session.expired" ||
+      event.type === "payment_intent.canceled"
+    ) {
+      status = PaymentStatus.CANCELLED;
     } else if (event.type === "payment_intent.payment_failed") {
       status = PaymentStatus.FAILED;
-    } else if (event.type === "payment_intent.canceled") {
-      status = PaymentStatus.CANCELLED;
     }
 
     return {

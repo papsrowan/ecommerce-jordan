@@ -199,11 +199,43 @@ export default function CheckoutPage() {
       if (!res.ok) {
         throw new Error(json?.error?.message ?? "Erreur lors de la validation de la commande.");
       }
-      return json.order;
+
+      const order = json.order;
+
+      // Initialiser le paiement Stripe et récupérer la session de redirection sécurisée
+      const payRes = await fetch("/api/payments/initiate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ orderId: order.id }),
+      });
+
+      const payData = await payRes.json();
+      if (!payRes.ok) {
+        throw new Error(payData?.error?.message ?? "Erreur lors de l'initialisation du paiement Stripe.");
+      }
+
+      return {
+        order,
+        checkoutUrl: payData.checkoutUrl as string | null,
+      };
     },
-    onSuccess: (order: { id: string; orderNumber: string }) => {
+    onSuccess: ({
+      order,
+      checkoutUrl,
+    }: {
+      order: { id: string; orderNumber: string };
+      checkoutUrl: string | null;
+    }) => {
       queryClient.invalidateQueries({ queryKey: ["cart"] });
       queryClient.invalidateQueries({ queryKey: ["orders"] });
+
+      if (checkoutUrl) {
+        toast.loading("Redirection vers la page de paiement sécurisé Stripe...");
+        window.location.href = checkoutUrl;
+        return;
+      }
+
       toast.success("Commande validée avec succès !");
       router.push(`/checkout/status/${order.orderNumber}`);
     },
@@ -658,14 +690,14 @@ export default function CheckoutPage() {
                   onClick={() => checkoutMutation.mutate()}
                   disabled={checkoutMutation.isPending}
                   size="lg"
-                  className="w-full mt-6"
+                  className="w-full mt-6 font-bold"
                 >
                   {checkoutMutation.isPending ? (
-                    "Validation en cours..."
+                    "Redirection vers Stripe en cours..."
                   ) : (
                     <>
                       <Lock className="mr-2 h-4 w-4" />
-                      Confirmer la commande
+                      Payer par carte ({formatMoney(finalTotal, cart.currency)})
                     </>
                   )}
                 </Button>
