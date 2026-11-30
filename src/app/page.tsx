@@ -11,22 +11,22 @@ import { getStoreHomeData } from "@/modules/catalog/catalog.service";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "VELO PRESTIGE — Vélos Haut de Gamme, VAE, Route & VTT",
+  title: "Destockage Pro — Grandes Marques à Prix Cassés toute l'année",
   description:
-    "L'excellence du cyclisme : découvrez notre sélection de vélos d'exception parmi les plus grandes marques mondiales. VAE, Route, VTT et Gravel. Paiement sécurisé par carte.",
+    "Le grand magasin du déstockage en ligne. Multimédia, Électroménager, Mobilité, Maison, Outillage et Mode. Des remises massives sur des produits neufs garantis. Paiement sécurisé par carte.",
 };
 
 export default async function HomePage() {
   const { settings, categories, featuredProducts, bestSellers, newArrivals } =
     await getStoreHomeData();
 
-  const storeName = settings?.storeName ?? "VELO PRESTIGE";
+  const storeName = settings?.storeName ?? "Destockage Pro";
   const heroBanner =
     settings?.heroTitle ??
-    "L'Excellence du Cycle. Pour les Passionnés d'Exception.";
+    "Grand Déstockage Multimarques. Des Prix Cassés Toute l'Année.";
   const heroSubtitle =
     settings?.heroSubtitle ??
-    "Découvrez notre collection de vélos haut de gamme conçus pour la performance, le confort et la durabilité. Des montures d'exception sélectionnées parmi les meilleurs constructeurs mondiaux.";
+    "Découvrez nos arrivages réguliers en direct des constructeurs et grossistes. High-Tech, Électroménager, Mobilité, Maison et Outillage à prix imbattables avec paiement sécurisé par carte bancaire.";
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -37,20 +37,20 @@ export default async function HomePage() {
           {/* Image de fond claire avec lumière naturelle */}
           <div className="absolute inset-0 z-0">
             <Image
-              src="https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=2000&q=85"
-              alt="Bannière Vélos Prestige Haute Qualité"
+              src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=2000&q=85"
+              alt="Bannière Destockage Pro Magasin & Produits"
               fill
               priority
               className="object-cover object-center brightness-95 scale-100 transition-transform duration-1000 ease-out"
             />
-            {/* Dégradé clair et lumineux pour contraste parfait et aspect chic */}
-            <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/85 to-white/40 backdrop-blur-[1px]" />
+            {/* Dégradé clair et lumineux pour contraste parfait et lisibilité haut de gamme */}
+            <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/85 to-white/45 backdrop-blur-[1px]" />
           </div>
 
           <div className="relative z-10 mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
             <Badge variant="outline" className="mb-6 bg-white/90 border-slate-300 text-slate-800 font-semibold px-3 py-1 shadow-xs">
               <Zap className="h-3.5 w-3.5 mr-1 text-amber-500 fill-amber-500" />
-              {storeName} — Vélos Haut de Gamme & Qualité Supérieure
+              {storeName} — Commerce Général & Déstockage Multimarques
             </Badge>
             <h1 className="max-w-3xl text-4xl font-extrabold tracking-tight sm:text-6xl text-slate-950 leading-tight">
               {heroBanner}
@@ -61,12 +61,12 @@ export default async function HomePage() {
             <div className="mt-10 flex flex-wrap items-center gap-4">
               <Button asChild size="lg" className="bg-slate-950 text-white hover:bg-slate-800 font-bold px-8 shadow-md">
                 <Link href="/products">
-                  Explorer le catalogue
+                  Explorer tous les déstockages
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
               <Button asChild variant="outline" size="lg" className="bg-white/80 border-slate-300 text-slate-900 hover:bg-white shadow-xs">
-                <Link href="/products?sort=popular">Vélos Électriques & Populaires</Link>
+                <Link href="/products?sort=popular">Arrivages & Bonnes Affaires</Link>
               </Button>
             </div>
           </div>
@@ -137,10 +137,10 @@ export default async function HomePage() {
               <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-foreground" />
               <div>
                 <h3 className="text-sm font-semibold text-foreground">
-                  Authenticité garantie
+                  Produits Neufs & Garantis
                 </h3>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Chaque produit est vérifié avant expédition.
+                  Articles certifiés conformes, neufs avec garantie constructeur.
                 </p>
               </div>
             </div>
@@ -148,10 +148,10 @@ export default async function HomePage() {
               <Truck className="mt-0.5 h-6 w-6 shrink-0 text-foreground" />
               <div>
                 <h3 className="text-sm font-semibold text-foreground">
-                  Livraison rapide
+                  Livraison Rapide 24-48h
                 </h3>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Livraison partout au Cameroun sous 24–72 h.
+                  Expédition express soignée avec numéro de suivi en direct.
                 </p>
               </div>
             </div>
@@ -159,10 +159,10 @@ export default async function HomePage() {
               <Sparkles className="mt-0.5 h-6 w-6 shrink-0 text-foreground" />
               <div>
                 <h3 className="text-sm font-semibold text-foreground">
-                  Expérience premium
+                  Paiement 100% Sécurisé
                 </h3>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Interface épurée, paiement sécurisé.
+                  Cartes bancaires acceptées avec 3D Secure et SSL 256 bits.
                 </p>
               </div>
             </div>
@@ -179,7 +179,7 @@ export default async function HomePage() {
                     Meilleures ventes
                   </h2>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Les paires préférées de nos clients
+                    Les articles les plus plébiscités par nos clients
                   </p>
                 </div>
                 <Button asChild variant="ghost" size="sm">

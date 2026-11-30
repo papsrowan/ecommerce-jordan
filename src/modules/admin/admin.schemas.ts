@@ -6,7 +6,7 @@ export const createProductSchema = z.object({
   description: z.string().trim().min(10, "Description requise"),
   basePrice: z.coerce.number().int().min(0),
   compareAtPrice: z.coerce.number().int().min(0).optional().nullable(),
-  currency: z.string().default("XAF"),
+  currency: z.string().default("EUR"),
   categoryId: z.string().min(1, "Catégorie requise"),
   brandId: z.string().optional().nullable(),
   isFeatured: z.boolean().default(false),

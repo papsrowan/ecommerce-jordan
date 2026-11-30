@@ -20,7 +20,10 @@ export async function GET() {
       await getCurrentCartContext();
     const data = serializeCart(cart);
 
-    const response = NextResponse.json({ cart: data });
+    const response = NextResponse.json({
+      cart: data,
+      itemCount: data.itemCount,
+    });
 
     if (shouldSetGuestCookie && guestToken) {
       const cookieStore = await cookies();
@@ -50,7 +53,10 @@ export async function POST(request: Request) {
     const updatedCart = await addCartItem(cart, input);
     const data = serializeCart(updatedCart);
 
-    const response = NextResponse.json({ cart: data });
+    const response = NextResponse.json({
+      cart: data,
+      itemCount: data.itemCount,
+    });
 
     if (shouldSetGuestCookie && guestToken) {
       const cookieStore = await cookies();

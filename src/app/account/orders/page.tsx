@@ -104,7 +104,7 @@ export default function AccountOrdersPage() {
             Aucune commande enregistrée
           </h2>
           <p className="mt-2 text-sm text-muted-foreground max-w-sm mx-auto">
-            Vous n&apos;avez pas encore passé de commande sur Jordan Store.
+            Vous n&apos;avez pas encore passé de commande sur Destockage Pro.
           </p>
           <Button asChild className="mt-6">
             <Link href="/products">

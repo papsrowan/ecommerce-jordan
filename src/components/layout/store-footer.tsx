@@ -7,52 +7,60 @@ export function StoreFooter() {
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <span className="text-base font-extrabold tracking-tight flex items-center gap-1.5">
-              <span className="text-lg">🚲</span>
-              <span>VELO</span><span className="text-primary font-black">PRESTIGE</span>
+              <span className="text-lg">🏷️</span>
+              <span>DESTOCKAGE</span><span className="text-primary font-black">PRO</span>
             </span>
             <p className="mt-3 text-sm text-muted-foreground">
-              L&apos;atelier du cycle haut de gamme : 100 vélos d&apos;exception sélectionnés
-              parmi les plus grandes marques mondiales. Paiement sécurisé par carte bancaire.
+              Le spécialiste du déstockage multimarques et commerce général. Grandes marques
+              neuves à prix cassés toute l&apos;année. Paiement 100% sécurisé par carte bancaire.
             </p>
           </div>
           <div>
-            <h3 className="text-sm font-semibold">Gamme Vélos</h3>
+            <h3 className="text-sm font-semibold">Rayons & Arrivages</h3>
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
               <li>
                 <Link href="/products" className="hover:text-foreground">
-                  Les 100 modèles
+                  Tous les déstockages
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/categories/velos-electriques"
+                  href="/categories/high-tech-multimedia"
                   className="hover:text-foreground"
                 >
-                  Vélos Électriques (VAE)
+                  High-Tech & Multimédia
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/categories/vtt"
+                  href="/categories/electromenager"
                   className="hover:text-foreground"
                 >
-                  VTT (Tout-Terrain)
+                  Électroménager
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/categories/velos-de-route"
+                  href="/categories/mobilite-velos"
                   className="hover:text-foreground"
                 >
-                  Vélos de Route & Course
+                  Mobilité & Vélos
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/categories/gravel"
+                  href="/categories/maison-jardin"
                   className="hover:text-foreground"
                 >
-                  Gravel & Aventure
+                  Maison & Jardin
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/categories/outillage-bricolage"
+                  className="hover:text-foreground"
+                >
+                  Outillage & Bricolage
                 </Link>
               </li>
             </ul>
@@ -88,13 +96,13 @@ export function StoreFooter() {
           <div>
             <h3 className="text-sm font-semibold">Paiements & Sécurité</h3>
             <p className="mt-3 text-sm text-muted-foreground">
-              Orange Money, MTN Mobile Money, Carte Bancaire et Paiement à la
-              livraison. Transactions vérifiées côté serveur.
+              Paiements 100% sécurisés par Carte Bancaire (Visa, Mastercard, CB, American Express).
+              Transactions cryptées avec protocole 3D Secure et SSL 256 bits.
             </p>
           </div>
         </div>
         <div className="mt-10 border-t border-border pt-6 text-xs text-muted-foreground">
-          © 2026 Jordan Store. Tous droits réservés.
+          © 2026 Destockage Pro. Tous droits réservés.
         </div>
       </div>
     </footer>

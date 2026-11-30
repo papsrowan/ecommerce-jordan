@@ -18,11 +18,11 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Jordan Store — Sneakers & Streetwear Authentifiés",
-    template: "%s | Jordan Store",
+    default: "Destockage Pro — Grandes Marques à Prix Cassés toute l'année",
+    template: "%s | Destockage Pro",
   },
   description:
-    "Plateforme e-commerce moderne : sneakers iconiques, éditions limitées et pièces streetwear avec livraison suivie.",
+    "Grand déstockage multimarques et commerce général : High-Tech, Électroménager, Mobilité, Maison, Bricolage et Mode. Produits neufs garantis et paiement sécurisé par carte.",
 };
 
 export default function RootLayout({

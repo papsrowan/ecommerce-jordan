@@ -130,7 +130,7 @@ export default function AdminDashboardPage() {
           Vue d&apos;ensemble & Performances
         </h1>
         <p className="text-xs text-muted-foreground mt-1">
-          Suivi en temps réel des ventes, commandes et stocks de Jordan Store.
+          Suivi en temps réel des ventes, commandes et stocks de Destockage Pro.
         </p>
       </div>
 
@@ -146,7 +146,7 @@ export default function AdminDashboardPage() {
               <DollarSign className="h-4 w-4 text-emerald-600" />
             </div>
             <div className="mt-3 text-2xl font-extrabold text-foreground">
-              {formatMoney(data.totalRevenue, "XAF")}
+              {formatMoney(data.totalRevenue, "EUR")}
             </div>
             <p className="mt-1 text-2xs text-muted-foreground">
               Commandes confirmées & livrées
@@ -227,7 +227,7 @@ export default function AdminDashboardPage() {
                   className="flex-1 flex flex-col items-center h-full justify-end group"
                 >
                   <div className="text-2xs font-bold text-muted-foreground mb-2 opacity-0 group-hover:opacity-100 transition truncate max-w-full">
-                    {formatMoney(item.revenue, "XAF")}
+                    {formatMoney(item.revenue, "EUR")}
                   </div>
                   <div
                     style={{ height: `${Math.max(8, heightPct)}%` }}

@@ -55,11 +55,7 @@ interface ShippingMethodItem {
   freeThreshold: number | null;
 }
 
-type PaymentProviderChoice =
-  | "CASH_ON_DELIVERY"
-  | "CARD"
-  | "ORANGE_MONEY"
-  | "MTN_MOMO";
+type PaymentProviderChoice = "CARD";
 
 export default function CheckoutPage() {
   const router = useRouter();

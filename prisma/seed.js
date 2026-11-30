@@ -82,59 +82,59 @@ async function main() {
   await prisma.storeSetting.upsert({
     where: { id: "default" },
     update: {
-      storeName: "VELO PRESTIGE",
-      storeTagline: "L'Atelier du Cycle d'Exception \u2014 100 Mod\xE8les S\xE9lectionn\xE9s",
-      contactEmail: "contact@velo-prestige.fr",
-      contactPhone: "+33 1 42 68 55 00",
+      storeName: "Destockage Pro",
+      storeTagline: "Le Grand D\xE9stockage Multimarques \u2014 Grandes Marques \xE0 Prix Cass\xE9s",
+      contactEmail: "contact@destockage-pro.fr",
+      contactPhone: "+33 1 89 71 30 00",
       currency: "EUR",
-      freeShippingThreshold: 500,
-      heroTitle: "L'Excellence du Cycle. Trouvez Votre Monture.",
-      heroSubtitle: "100 mod\xE8les d'exception s\xE9lectionn\xE9s parmi les plus grandes marques mondiales : V\xE9los \xC9lectriques, Route carbone, VTT tout-suspendus et Gravel. Paiement s\xE9curis\xE9 par carte.",
-      promoBannerText: "Livraison offerte d\xE8s 500 \u20AC d'achat \u2014 Paiement s\xE9curis\xE9 par Carte Bancaire (Visa, Mastercard)",
+      freeShippingThreshold: 150,
+      heroTitle: "Grand D\xE9stockage Multimarques. Des Prix Cass\xE9s Toute l'Ann\xE9e.",
+      heroSubtitle: "High-Tech, \xC9lectrom\xE9nager, Mobilit\xE9 & V\xE9los, Maison et Outillage. Arrivages massifs en direct des constructeurs et distributeurs avec paiement 100% s\xE9curis\xE9 par carte bancaire.",
+      promoBannerText: "Livraison express offerte d\xE8s 150 \u20AC d'achat \u2014 Paiement 100% s\xE9curis\xE9 par Carte Bancaire",
       promoBannerActive: true
     },
     create: {
       id: "default",
-      storeName: "VELO PRESTIGE",
-      storeTagline: "L'Atelier du Cycle d'Exception \u2014 100 Mod\xE8les S\xE9lectionn\xE9s",
-      contactEmail: "contact@velo-prestige.fr",
-      contactPhone: "+33 1 42 68 55 00",
+      storeName: "Destockage Pro",
+      storeTagline: "Le Grand D\xE9stockage Multimarques \u2014 Grandes Marques \xE0 Prix Cass\xE9s",
+      contactEmail: "contact@destockage-pro.fr",
+      contactPhone: "+33 1 89 71 30 00",
       currency: "EUR",
       taxRateBps: 2e3,
-      freeShippingThreshold: 500,
-      heroTitle: "L'Excellence du Cycle. Trouvez Votre Monture.",
-      heroSubtitle: "100 mod\xE8les d'exception s\xE9lectionn\xE9s parmi les plus grandes marques mondiales : V\xE9los \xC9lectriques, Route carbone, VTT tout-suspendus et Gravel. Paiement s\xE9curis\xE9 par carte.",
-      promoBannerText: "Livraison offerte d\xE8s 500 \u20AC d'achat \u2014 Paiement s\xE9curis\xE9 par Carte Bancaire (Visa, Mastercard)",
+      freeShippingThreshold: 150,
+      heroTitle: "Grand D\xE9stockage Multimarques. Des Prix Cass\xE9s Toute l'Ann\xE9e.",
+      heroSubtitle: "High-Tech, \xC9lectrom\xE9nager, Mobilit\xE9 & V\xE9los, Maison et Outillage. Arrivages massifs en direct des constructeurs et distributeurs avec paiement 100% s\xE9curis\xE9 par carte bancaire.",
+      promoBannerText: "Livraison express offerte d\xE8s 150 \u20AC d'achat \u2014 Paiement 100% s\xE9curis\xE9 par Carte Bancaire",
       promoBannerActive: true
     }
   });
   const shippingMethods = [
     {
-      code: "LIVRAISON_SECURISEE",
-      name: "Livraison V\xE9lo en Carton Renforc\xE9",
-      description: "Livraison s\xE9curis\xE9e sous 48-72h, v\xE9lo pr\xE9mont\xE9 \xE0 90%.",
-      price: 29,
-      freeThreshold: 500,
+      code: "LIVRAISON_EXPRESS",
+      name: "Livraison Express \xE0 Domicile (24-48h)",
+      description: "Colis suivi remis contre signature \xE0 votre domicile ou bureau.",
+      price: 9,
+      freeThreshold: 150,
+      estimatedDaysMin: 1,
+      estimatedDaysMax: 2
+    },
+    {
+      code: "LIVRAISON_STANDARD",
+      name: "Livraison Standard Colissimo (48-72h)",
+      description: "Livraison standard suivie en France et Europe.",
+      price: 5,
+      freeThreshold: 100,
       estimatedDaysMin: 2,
       estimatedDaysMax: 3
     },
     {
-      code: "LIVRAISON_PREMIUM_MONTE",
-      name: "Livraison V\xE9lo 100% Mont\xE9 & R\xE9gl\xE9",
-      description: "Livraison par transporteur sp\xE9cialis\xE9, v\xE9lo pr\xEAt \xE0 rouler, contr\xF4l\xE9 par un technicien cycle.",
-      price: 69,
-      freeThreshold: 1500,
-      estimatedDaysMin: 3,
-      estimatedDaysMax: 5
-    },
-    {
-      code: "RETRAIT_ATELIER",
-      name: "Retrait & Mise en Main en Atelier",
-      description: "Retrait gratuit avec r\xE9glage personnalis\xE9 \xE0 votre morphologie.",
+      code: "RETRAIT_DEPOT",
+      name: "Retrait Gratuit \xE0 notre Entrep\xF4t",
+      description: "Retrait sans frais \xE0 notre plateforme logistique centrale sous 24h.",
       price: 0,
       freeThreshold: null,
       estimatedDaysMin: 1,
-      estimatedDaysMax: 2
+      estimatedDaysMax: 1
     }
   ];
   for (const method of shippingMethods) {
@@ -236,40 +236,76 @@ async function main() {
   await prisma.brand.deleteMany();
   const categoriesData = [
     {
+      name: "High-Tech & Multim\xE9dia",
+      slug: "high-tech-multimedia",
+      description: "Smartphones, ordinateurs portables, audio haute fid\xE9lit\xE9 et t\xE9l\xE9viseurs 4K de grandes marques \xE0 prix d\xE9stock\xE9s.",
+      sortOrder: 1
+    },
+    {
+      name: "\xC9lectrom\xE9nager",
+      slug: "electromenager",
+      description: "Robots culinaires, aspirateurs sans fil, machines \xE0 caf\xE9 et petit \xE9lectrom\xE9nager haut de gamme.",
+      sortOrder: 2
+    },
+    {
+      name: "Mobilit\xE9 & V\xE9los",
+      slug: "mobilite-velos",
+      description: "V\xE9los \xE9lectriques, route, VTT et trottinettes \xE9lectriques issus des plus grands constructeurs mondiaux.",
+      sortOrder: 3
+    },
+    {
+      name: "Maison & Jardin",
+      slug: "maison-jardin",
+      description: "Mobilier design, literie premium, robots tondeuses et \xE9quipements d'ext\xE9rieur \xE0 prix cass\xE9s.",
+      sortOrder: 4
+    },
+    {
+      name: "Outillage & Bricolage",
+      slug: "outillage-bricolage",
+      description: "Perceuses professionnelles, nettoyeurs haute pression et outillage \xE9lectroportatif robuste.",
+      sortOrder: 5
+    },
+    {
+      name: "Mode & Bagagerie",
+      slug: "mode-bagagerie",
+      description: "Valises de voyage haut de gamme, sacs techniques et montres connect\xE9es \xE0 tarif pr\xE9f\xE9rentiel.",
+      sortOrder: 6
+    },
+    {
       name: "V\xE9los \xC9lectriques (VAE)",
       slug: "velos-electriques",
       description: "Assistance \xE9lectrique derni\xE8re g\xE9n\xE9ration, moteurs Bosch et Shimano, autonomie jusqu'\xE0 150 km.",
-      sortOrder: 1
+      sortOrder: 7
     },
     {
       name: "VTT (Tout-Terrain)",
       slug: "vtt",
       description: "Cross-Country, All-Mountain, Enduro et Descente. Suspensions de pointe et cadres ultra-r\xE9sistants.",
-      sortOrder: 2
+      sortOrder: 8
     },
     {
       name: "V\xE9los de Route & Course",
       slug: "velos-de-route",
       description: "Machines a\xE9rodynamiques et cadres carbone ultral\xE9gers pour la vitesse et la performance pure.",
-      sortOrder: 3
+      sortOrder: 9
     },
     {
       name: "Gravel & Aventure",
       slug: "gravel",
       description: "Polyvalence totale sur asphalte et sentiers. Confort longue distance et \u0153illets bikepacking.",
-      sortOrder: 4
+      sortOrder: 10
     },
     {
       name: "V\xE9los Urbains & Ville",
       slug: "velos-urbains",
       description: "Design \xE9pur\xE9, courroie silencieuse ou d\xE9railleur pr\xE9cis pour vos trajets quotidiens et v\xE9lotaf.",
-      sortOrder: 5
+      sortOrder: 11
     },
     {
       name: "V\xE9los Cargo & Famille",
       slug: "velos-cargo",
       description: "Capacit\xE9s de charge jusqu'\xE0 200 kg, banquettes enfants et motorisations ultra-coupleuses.",
-      sortOrder: 6
+      sortOrder: 12
     }
   ];
   const categoryMap = /* @__PURE__ */ new Map();
@@ -282,6 +318,16 @@ async function main() {
     categoryMap.set(cat.slug, record.id);
   }
   const brandsData = [
+    { name: "Apple", slug: "apple", description: "L'excellence technologique : iPhones, MacBooks, iPads et accessoires certifi\xE9s." },
+    { name: "Samsung", slug: "samsung", description: "Leader mondial des smartphones Galaxy, \xE9crans AMOLED et TV 4K OLED." },
+    { name: "Sony", slug: "sony", description: "Audio haute r\xE9solution, casques \xE0 r\xE9duction de bruit et imagerie professionnelle." },
+    { name: "LG Electronics", slug: "lg", description: "Technologie d'affichage OLED prim\xE9e et \xE9lectrom\xE9nager connect\xE9 haut de gamme." },
+    { name: "Dyson", slug: "dyson", description: "Ing\xE9nierie britannique pionni\xE8re des aspirateurs sans fil cycloniques et purificateurs d'air." },
+    { name: "DeLonghi", slug: "delonghi", description: "L'art du caf\xE9 italien : machines expresso automatiques avec broyeur \xE0 grains." },
+    { name: "Philips", slug: "philips", description: "Innovation petit \xE9lectrom\xE9nager : friteuses sans huile Airfryer et soin personnel." },
+    { name: "Makita", slug: "makita", description: "Outillage \xE9lectroportatif professionnel robuste avec batteries interchangeables 18V LXT." },
+    { name: "Karcher", slug: "karcher", description: "Nettoyeurs haute pression et solutions de nettoyage haute performance pour la maison." },
+    { name: "Samsonite", slug: "samsonite", description: "Bagagerie de voyage ultral\xE9g\xE8re et r\xE9sistante aux chocs pour globe-trotters." },
     { name: "Specialized", slug: "specialized", description: "Innover ou mourir : leader californien des technologies cyclistes de pointe." },
     { name: "Trek", slug: "trek", description: "Concepteur l\xE9gendaire am\xE9ricain de cadres carbone OCLV et de v\xE9los tout-terrain." },
     { name: "Cannondale", slug: "cannondale", description: "Pionnier de l'ing\xE9nierie aluminium et carbone, fourches Lefty et g\xE9om\xE9tries exclusives." },
@@ -1270,6 +1316,7 @@ async function main() {
     const slug = b.name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
     const brandId = brandMap.get(b.brandSlug) ?? defaultBrandId;
     const categoryId = categoryMap.get(b.categorySlug) ?? defaultCategoryId;
+    const compareAtPrice = Math.round(b.basePrice * 1.25);
     const product = await prisma.product.upsert({
       where: { slug },
       update: {
@@ -1277,6 +1324,7 @@ async function main() {
         subtitle: b.subtitle,
         description: b.description,
         basePrice: b.basePrice,
+        compareAtPrice,
         currency: "EUR",
         isFeatured: b.isFeatured ?? index < 8,
         brandId,
@@ -1288,6 +1336,7 @@ async function main() {
         subtitle: b.subtitle,
         description: b.description,
         basePrice: b.basePrice,
+        compareAtPrice,
         currency: "EUR",
         isFeatured: b.isFeatured ?? index < 8,
         isActive: true,
@@ -1354,6 +1403,258 @@ async function main() {
       console.log(`[seed] Processed ${index + 1}/${bikesList.length} bikes.`);
     }
   }
+  console.log("[seed] Seeding general commerce & destocking products...");
+  const generalProductsList = [
+    {
+      name: "iPhone 15 Pro Max 256Go Titane Naturel",
+      subtitle: "Puce A17 Pro, triple capteur 48 Mpx et port USB-C 10 Gb/s",
+      description: "Smartphone haut de gamme Apple neuf sous blister constructeur. Finition titane a\xE9rospatiale, \xE9cran Super Retina XDR 6,7 pouces avec ProMotion 120 Hz, autonomie exceptionnelle. Garanti 2 ans.",
+      brandSlug: "apple",
+      categorySlug: "high-tech-multimedia",
+      basePrice: 1099,
+      compareAtPrice: 1479,
+      imageUrl: "https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=1200&q=80",
+      isFeatured: true,
+      variants: [
+        { name: "256 Go - Titane Naturel", size: "256 Go", stock: 15 },
+        { name: "512 Go - Titane Bleu", size: "512 Go", stock: 8 }
+      ]
+    },
+    {
+      name: "Samsung Galaxy S24 Ultra 512Go Noir Onyx",
+      subtitle: "Galaxy AI int\xE9gr\xE9, cadre titane et capteur photo r\xE9volutionnaire 200 Mpx",
+      description: "Le fleuron technologique Samsung. \xC9cran Dynamic AMOLED 2X 6,8 pouces 2600 nits, stylet S Pen int\xE9gr\xE9 et puissance gaming avec le Snapdragon 8 Gen 3.",
+      brandSlug: "samsung",
+      categorySlug: "high-tech-multimedia",
+      basePrice: 989,
+      compareAtPrice: 1349,
+      imageUrl: "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?auto=format&fit=crop&w=1200&q=80",
+      isFeatured: true,
+      variants: [
+        { name: "256 Go - Noir Titane", size: "256 Go", stock: 12 },
+        { name: "512 Go - Gris Titane", size: "512 Go", stock: 10 }
+      ]
+    },
+    {
+      name: "Casque Sans Fil Sony WH-1000XM5 Noir",
+      subtitle: "R\xE9duction de bruit active de r\xE9f\xE9rence et son Haute R\xE9solution LDAC",
+      description: "Le meilleur casque nomade du march\xE9. Deux processeurs d\xE9di\xE9s \xE0 la r\xE9duction de bruit, 8 microphones, 30 heures d'autonomie et charge ultra-rapide.",
+      brandSlug: "sony",
+      categorySlug: "high-tech-multimedia",
+      basePrice: 269,
+      compareAtPrice: 419,
+      imageUrl: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1200&q=80",
+      isFeatured: true,
+      variants: [
+        { name: "Coloris Noir Mat", size: "Standard", stock: 25 },
+        { name: "Coloris Blanc Argent\xE9", size: "Standard", stock: 18 }
+      ]
+    },
+    {
+      name: "T\xE9l\xE9viseur LG OLED 55 pouces 4K Smart TV S\xE9rie C3",
+      subtitle: "Pixels auto-\xE9missifs, processeur Alpha 9 Gen 6 AI, Dolby Vision & Atmos",
+      description: "Exp\xE9rience cin\xE9ma et gaming sans compromis. 4 ports HDMI 2.1 120Hz, compatibilit\xE9 G-Sync et FreeSync, noirs parfaits et contrastes infinis.",
+      brandSlug: "lg",
+      categorySlug: "high-tech-multimedia",
+      basePrice: 949,
+      compareAtPrice: 1499,
+      imageUrl: "https://images.unsplash.com/photo-1593784991095-a205069470b6?auto=format&fit=crop&w=1200&q=80",
+      isFeatured: true,
+      variants: [
+        { name: "55 pouces (139 cm)", size: "55 pouces", stock: 7 },
+        { name: "65 pouces (165 cm)", size: "65 pouces", stock: 5 }
+      ]
+    },
+    {
+      name: "Aspirateur Balai Sans Fil Dyson V15 Detect Absolute",
+      subtitle: "Laser r\xE9v\xE9lateur de poussi\xE8re, capteur piezo et puissance 240 AW",
+      description: "Nettoyage en profondeur scientifiquement prouv\xE9. Brosse Digital Motorbar anti-emm\xEAlement, \xE9cran LCD affichant les particules en temps r\xE9el et jusqu'\xE0 60 minutes d'autonomie.",
+      brandSlug: "dyson",
+      categorySlug: "electromenager",
+      basePrice: 499,
+      compareAtPrice: 799,
+      imageUrl: "https://images.unsplash.com/photo-1558317374-067fb5f30001?auto=format&fit=crop&w=1200&q=80",
+      isFeatured: true,
+      variants: [
+        { name: "Pack Absolute Complet", size: "Standard", stock: 14 }
+      ]
+    },
+    {
+      name: "Machine Expresso avec Broyeur DeLonghi Magnifica S",
+      subtitle: "Caf\xE9 en grains fra\xEEchement moulu, buse vapeur cappuccino et commande tactile",
+      description: "Le plaisir du vrai caf\xE9 italien chez vous. Broyeur conique en acier avec 13 r\xE9glages de mouture, personnalisation de l'ar\xF4me et entretien facile.",
+      brandSlug: "delonghi",
+      categorySlug: "electromenager",
+      basePrice: 279,
+      compareAtPrice: 449,
+      imageUrl: "https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?auto=format&fit=crop&w=1200&q=80",
+      isFeatured: true,
+      variants: [
+        { name: "Finition Noir Silver", size: "Standard", stock: 20 }
+      ]
+    },
+    {
+      name: "Friteuse Sans Huile Philips Airfryer XXL Combi 7000",
+      subtitle: "Capacit\xE9 2 kg / 8.3L, technologie Rapid Air et connectivit\xE9 NutriU",
+      description: "Cuisinez croustillant avec jusqu'\xE0 99% d'huile en moins. Sonde de cuisson int\xE9gr\xE9e, 22 fonctions automatiques pour r\xF4tir, griller et cuire facilement.",
+      brandSlug: "philips",
+      categorySlug: "electromenager",
+      basePrice: 149,
+      compareAtPrice: 249,
+      imageUrl: "https://images.unsplash.com/photo-1588854337236-6889d631faa8?auto=format&fit=crop&w=1200&q=80",
+      isFeatured: false,
+      variants: [
+        { name: "Grand Format XXL 8.3L", size: "XXL", stock: 16 }
+      ]
+    },
+    {
+      name: "Pack Perceuse Visseuse \xE0 Percussion Makita 18V LXT",
+      subtitle: "Moteur Brushless sans charbon, 2 batteries 5.0Ah et coffret Makpac",
+      description: "L'outil indispensable des bricoleurs et professionnels. Couple maximal de 62 Nm, mandrin acier 13mm auto-serrant et \xE9clairage LED double.",
+      brandSlug: "makita",
+      categorySlug: "outillage-bricolage",
+      basePrice: 189,
+      compareAtPrice: 329,
+      imageUrl: "https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=1200&q=80",
+      isFeatured: true,
+      variants: [
+        { name: "Coffret Makpac + 2x Batteries 5Ah", size: "18V", stock: 22 }
+      ]
+    },
+    {
+      name: "Nettoyeur Haute Pression K\xE4rcher K5 Power Control Home",
+      subtitle: "Pression 145 bars, moteur refroidi par eau et kit terrasse T 5 inclus",
+      description: "Nettoyage ext\xE9rieur puissant et sans effort pour terrasses, fa\xE7ades et v\xE9hicules. Pistolet G 160 Q Power Control et application smartphone guide.",
+      brandSlug: "karcher",
+      categorySlug: "outillage-bricolage",
+      basePrice: 229,
+      compareAtPrice: 379,
+      imageUrl: "https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1200&q=80",
+      isFeatured: false,
+      variants: [
+        { name: "Pack Home avec Nettoyeur T5", size: "145 Bars", stock: 15 }
+      ]
+    },
+    {
+      name: "Valise Cabine Rigide Samsonite Neopulse 55cm",
+      subtitle: "100% Polycarbonate Makrolon ultral\xE9ger (2.2 kg) fabriqu\xE9 en Europe",
+      description: "Le summum de la bagagerie moderne. 4 roulettes doubles silencieuses \xE0 360\xB0, serrure \xE0 combinaison TSA int\xE9gr\xE9e et compartiments int\xE9rieurs doubl\xE9s.",
+      brandSlug: "samsonite",
+      categorySlug: "mode-bagagerie",
+      basePrice: 159,
+      compareAtPrice: 269,
+      imageUrl: "https://images.unsplash.com/photo-1565026057447-bc90a3dceb87?auto=format&fit=crop&w=1200&q=80",
+      isFeatured: true,
+      variants: [
+        { name: "Bleu M\xE9tallis\xE9 - 38 Litres", size: "55 cm (Cabine)", stock: 18 },
+        { name: "Gris Titane - 38 Litres", size: "55 cm (Cabine)", stock: 14 }
+      ]
+    }
+  ];
+  for (let gIdx = 0; gIdx < generalProductsList.length; gIdx++) {
+    const gp = generalProductsList[gIdx];
+    const gSlug = gp.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase();
+    const gBrandId = brandMap.get(gp.brandSlug) ?? defaultBrandId;
+    const gCategoryId = categoryMap.get(gp.categorySlug) ?? defaultCategoryId;
+    const gProduct = await prisma.product.upsert({
+      where: { slug: gSlug },
+      update: {
+        name: gp.name,
+        subtitle: gp.subtitle,
+        description: gp.description,
+        basePrice: gp.basePrice,
+        compareAtPrice: gp.compareAtPrice,
+        currency: "EUR",
+        isFeatured: gp.isFeatured,
+        brandId: gBrandId,
+        categoryId: gCategoryId
+      },
+      create: {
+        name: gp.name,
+        slug: gSlug,
+        subtitle: gp.subtitle,
+        description: gp.description,
+        basePrice: gp.basePrice,
+        compareAtPrice: gp.compareAtPrice,
+        currency: "EUR",
+        isFeatured: gp.isFeatured,
+        isActive: true,
+        brandId: gBrandId,
+        categoryId: gCategoryId
+      }
+    });
+    await prisma.productImage.deleteMany({ where: { productId: gProduct.id } });
+    await prisma.productImage.create({
+      data: {
+        productId: gProduct.id,
+        url: gp.imageUrl,
+        altText: `${gp.name} - Vue principale`,
+        sortOrder: 0,
+        isPrimary: true
+      }
+    });
+    for (let vIdx = 0; vIdx < gp.variants.length; vIdx++) {
+      const gv = gp.variants[vIdx];
+      const sku = `DESTOCK-${String(gIdx + 1).padStart(3, "0")}-${String(vIdx + 1)}`;
+      const variant = await prisma.productVariant.upsert({
+        where: { sku },
+        update: {
+          name: gv.name,
+          size: gv.size,
+          price: gp.basePrice,
+          model: gp.subtitle
+        },
+        create: {
+          productId: gProduct.id,
+          sku,
+          name: gv.name,
+          size: gv.size,
+          price: gp.basePrice,
+          model: gp.subtitle,
+          isActive: true
+        }
+      });
+      const inv = await prisma.inventory.upsert({
+        where: { variantId: variant.id },
+        update: { quantity: gv.stock, reserved: 0 },
+        create: {
+          variantId: variant.id,
+          quantity: gv.stock,
+          reserved: 0
+        }
+      });
+      const existingMovement = await prisma.inventoryMovement.findFirst({
+        where: { inventoryId: inv.id, type: import_client.InventoryMovementType.INITIAL }
+      });
+      if (!existingMovement) {
+        await prisma.inventoryMovement.create({
+          data: {
+            inventoryId: inv.id,
+            quantityDelta: gv.stock,
+            type: import_client.InventoryMovementType.INITIAL,
+            reason: "Stock arrivage d\xE9stockage g\xE9n\xE9ral"
+          }
+        });
+      }
+    }
+  }
+  await prisma.coupon.upsert({
+    where: { code: "DESTOCK10" },
+    update: {
+      discountType: import_client.DiscountType.PERCENTAGE,
+      discountValue: 10,
+      minOrderAmount: 100,
+      isActive: true
+    },
+    create: {
+      code: "DESTOCK10",
+      description: "10% de r\xE9duction imm\xE9diate d\xE8s 100 \u20AC d'achat sur tout le magasin",
+      discountType: import_client.DiscountType.PERCENTAGE,
+      discountValue: 10,
+      minOrderAmount: 100,
+      isActive: true
+    }
+  });
   await prisma.coupon.upsert({
     where: { code: "BIKE10" },
     update: {
@@ -1364,14 +1665,14 @@ async function main() {
     },
     create: {
       code: "BIKE10",
-      description: "10% de r\xE9duction imm\xE9diate d\xE8s 300 \u20AC d'achat sur tous les v\xE9los",
+      description: "10% de r\xE9duction imm\xE9diate d\xE8s 300 \u20AC d'achat sur les v\xE9los",
       discountType: import_client.DiscountType.PERCENTAGE,
       discountValue: 10,
       minOrderAmount: 300,
       isActive: true
     }
   });
-  console.log("[seed] Database seed completed successfully: 100 bikes ready in EUR!");
+  console.log("[seed] Database seed completed successfully: Multi-category Destockage Pro catalog ready in EUR!");
 }
 main().catch((e) => {
   console.error("[seed] Error:", e);

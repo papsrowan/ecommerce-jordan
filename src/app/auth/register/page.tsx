@@ -70,7 +70,7 @@ export default function RegisterPage() {
           <CardHeader>
             <CardTitle className="text-2xl">Créer un compte</CardTitle>
             <CardDescription>
-              Rejoignez Jordan Store pour commander et suivre vos livraisons.
+              Rejoignez Destockage Pro pour commander et suivre vos livraisons.
             </CardDescription>
           </CardHeader>
           <form onSubmit={handleSubmit(onSubmit)} noValidate>

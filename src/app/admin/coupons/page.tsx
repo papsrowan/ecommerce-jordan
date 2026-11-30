@@ -169,13 +169,13 @@ export default function AdminCouponsPage() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="PERCENTAGE">Pourcentage (%)</SelectItem>
-                      <SelectItem value="FIXED">Montant Fixe (FCFA)</SelectItem>
+                      <SelectItem value="FIXED">Montant Fixe (€)</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div>
                   <Label htmlFor="cVal">
-                    Valeur {discountType === "PERCENTAGE" ? "(%)" : "(FCFA)"} *
+                    Valeur {discountType === "PERCENTAGE" ? "(%)" : "(€)"} *
                   </Label>
                   <Input
                     id="cVal"
@@ -189,7 +189,7 @@ export default function AdminCouponsPage() {
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <Label htmlFor="cMin">Commande minimum (FCFA)</Label>
+                  <Label htmlFor="cMin">Commande minimum (€)</Label>
                   <Input
                     id="cMin"
                     type="number"
@@ -258,11 +258,11 @@ export default function AdminCouponsPage() {
                     <TableCell className="font-semibold text-xs text-foreground">
                       {coupon.discountType === "PERCENTAGE"
                         ? `-${coupon.discountValue}%`
-                        : `-${formatMoney(coupon.discountValue, "XAF")}`}
+                        : `-${formatMoney(coupon.discountValue, "EUR")}`}
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground">
                       {coupon.minOrderAmount
-                        ? formatMoney(coupon.minOrderAmount, "XAF")
+                        ? formatMoney(coupon.minOrderAmount, "EUR")
                         : "Aucun"}
                     </TableCell>
                     <TableCell className="text-xs">

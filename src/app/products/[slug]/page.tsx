@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   try {
     const product = await getProductBySlug(slug);
     return {
-      title: `${product.name} — Jordan Store`,
+      title: `${product.name} — Destockage Pro`,
       description:
         product.subtitle ?? product.description?.slice(0, 160) ?? undefined,
       openGraph: {
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       },
     };
   } catch {
-    return { title: "Produit introuvable — Jordan Store" };
+    return { title: "Produit introuvable — Destockage Pro" };
   }
 }
 

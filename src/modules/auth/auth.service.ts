@@ -92,7 +92,7 @@ export async function registerUser(
       notifications: {
         create: {
           type: NotificationType.SYSTEM,
-          title: "Bienvenue sur Jordan Store",
+          title: "Bienvenue sur Destockage Pro",
           message:
             "Votre compte a été créé avec succès. Profitez du code WELCOME10 (-10%).",
           linkUrl: "/products",

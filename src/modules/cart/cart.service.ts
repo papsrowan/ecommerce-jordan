@@ -246,7 +246,7 @@ export async function applyCoupon(
   const totals = computeCartTotals(cart, coupon, null);
   if (coupon.minOrderAmount !== null && totals.subtotal < coupon.minOrderAmount) {
     throw AppError.badRequest(
-      `Commande minimum de ${coupon.minOrderAmount} FCFA requise pour ce code.`,
+      `Commande minimum de ${coupon.minOrderAmount} € requise pour ce code.`,
     );
   }
 
@@ -306,12 +306,14 @@ export function computeCartTotals(
   const total = afterDiscount + shippingEstimate;
   const itemCount = cart.items.reduce((sum, i) => sum + i.quantity, 0);
 
+  const currency = cart.items[0]?.variant.product.currency ?? "EUR";
+
   return {
     subtotal,
     discountAmount,
     shippingEstimate,
     total,
-    currency: "XAF",
+    currency,
     itemCount,
   };
 }

@@ -11,9 +11,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Catalogue — Jordan Store",
+  title: "Catalogue Produits — Destockage Pro",
   description:
-    "Explorez notre catalogue de sneakers et streetwear Jordan Brand et Nike.",
+    "Explorez notre grand catalogue de déstockage : High-Tech, Électroménager, Mobilité & Vélos, Maison, Outillage et Mode à prix cassés.",
 };
 
 function CatalogSkeleton() {
@@ -49,10 +49,10 @@ export default async function ProductsPage() {
       <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="mb-8">
           <h1 className="text-3xl font-bold tracking-tight text-foreground">
-            Catalogue des Vélos
+            Grand Déstockage Multimarques
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Explorez notre sélection de vélos haut de gamme : VAE, Route carbone, VTT et Gravel.
+            Explorez nos arrivages : High-Tech, Électroménager, Mobilité & Vélos, Maison et Outillage à prix cassés.
           </p>
         </div>
         <Suspense fallback={<CatalogSkeleton />}>

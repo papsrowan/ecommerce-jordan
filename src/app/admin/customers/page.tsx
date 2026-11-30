@@ -144,7 +144,7 @@ export default function AdminCustomersPage() {
                       {user.orderCount} commande(s)
                     </TableCell>
                     <TableCell className="font-bold text-xs text-foreground">
-                      {formatMoney(user.totalSpent, "XAF")}
+                      {formatMoney(user.totalSpent, "EUR")}
                     </TableCell>
                     <TableCell>
                       <Badge

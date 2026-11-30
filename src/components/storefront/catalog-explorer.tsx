@@ -206,7 +206,7 @@ export function CatalogExplorer({
         </div>
 
         <div className="space-y-2">
-          <Label>Prix (FCFA)</Label>
+          <Label>Prix (€)</Label>
           <div className="grid grid-cols-2 gap-2">
             <Input
               type="number"

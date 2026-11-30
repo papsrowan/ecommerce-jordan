@@ -33,12 +33,9 @@ export const checkoutSchema = z
     shippingAddressId: z.string().optional(),
     inlineAddress: inlineAddressSchema.optional(),
     shippingMethodId: z.string().min(1, "Méthode de livraison requise."),
-    paymentProvider: z.enum([
-      "CASH_ON_DELIVERY",
-      "CARD",
-      "ORANGE_MONEY",
-      "MTN_MOMO",
-    ]),
+    paymentProvider: z
+      .enum(["CARD", "CASH_ON_DELIVERY", "ORANGE_MONEY", "MTN_MOMO"])
+      .default("CARD"),
     couponCode: z.string().trim().max(50).optional(),
     notes: z.string().trim().max(500).optional(),
   })

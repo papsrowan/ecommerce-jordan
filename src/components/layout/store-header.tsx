@@ -52,7 +52,10 @@ export function StoreHeader() {
     },
   });
 
-  const { data: cartData } = useQuery<{ itemCount?: number }>({
+  const { data: cartData } = useQuery<{
+    cart?: { itemCount?: number };
+    itemCount?: number;
+  }>({
     queryKey: ["cart"],
     queryFn: async () => {
       const res = await fetch("/api/cart", { credentials: "include" });
@@ -60,6 +63,9 @@ export function StoreHeader() {
       return res.json();
     },
   });
+
+  const cartCount =
+    cartData?.cart?.itemCount ?? cartData?.itemCount ?? 0;
 
   const user = authData?.user ?? null;
   const isStaff =
@@ -85,12 +91,12 @@ export function StoreHeader() {
   }
 
   const navLinks = [
-    { href: "/products", label: "Tous les Vélos" },
-    { href: "/categories/velos-electriques", label: "Électriques (VAE)" },
-    { href: "/categories/vtt", label: "VTT" },
-    { href: "/categories/velos-de-route", label: "Route" },
-    { href: "/categories/gravel", label: "Gravel" },
-    { href: "/categories/velos-urbains", label: "Urbains" },
+    { href: "/products", label: "Tous les Produits" },
+    { href: "/categories/high-tech-multimedia", label: "High-Tech" },
+    { href: "/categories/electromenager", label: "Électroménager" },
+    { href: "/categories/mobilite-velos", label: "Mobilité & Vélos" },
+    { href: "/categories/maison-jardin", label: "Maison & Déco" },
+    { href: "/categories/outillage-bricolage", label: "Outillage" },
   ];
 
   return (
@@ -101,8 +107,8 @@ export function StoreHeader() {
             href="/"
             className="text-lg font-extrabold tracking-tight text-foreground flex items-center gap-1.5"
           >
-            <span className="text-xl">🚲</span>
-            <span>VELO</span><span className="text-primary font-black">PRESTIGE</span>
+            <span className="text-xl">🏷️</span>
+            <span>DESTOCKAGE</span><span className="text-primary font-black">PRO</span>
           </Link>
 
           <nav
@@ -153,13 +159,12 @@ export function StoreHeader() {
             className="relative"
           >
             <Link href="/cart">
-              <ShoppingBag className="h-4 w-4" />
-              {typeof cartData?.itemCount === "number" &&
-                cartData.itemCount > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold text-accent-foreground">
-                    {cartData.itemCount}
-                  </span>
-                )}
+              <ShoppingBag className="h-5 w-5" />
+              {cartCount > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground shadow-xs animate-in zoom-in-75">
+                  {cartCount}
+                </span>
+              )}
             </Link>
           </Button>
 

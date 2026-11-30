@@ -38,7 +38,7 @@ export default async function AdminLayout({
 
   const navItems = [
     { href: "/admin", label: "Vue d'ensemble", icon: BarChart3 },
-    { href: "/admin/products", label: "Produits & Vélos", icon: Package },
+    { href: "/admin/products", label: "Catalogue Produits", icon: Package },
     { href: "/admin/categories", label: "Catégories", icon: FolderTree },
     { href: "/admin/orders", label: "Commandes", icon: ShoppingBag },
     { href: "/admin/inventory", label: "Stocks & Inventaire", icon: Truck },
@@ -56,7 +56,7 @@ export default async function AdminLayout({
           <div className="p-6 border-b border-border">
             <Link href="/admin" className="flex items-center gap-2">
               <span className="font-extrabold tracking-tight text-foreground text-base">
-                🚲 VELO<span className="text-primary font-black">PRESTIGE</span>
+                🏷️ DESTOCKAGE<span className="text-primary font-black">PRO</span>
               </span>
               <span className="rounded bg-foreground px-1.5 py-0.5 text-2xs font-bold text-background uppercase">
                 Admin

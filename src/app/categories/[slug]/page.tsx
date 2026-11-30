@@ -23,11 +23,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   try {
     const category = await getCategoryBySlug(slug);
     return {
-      title: `${category.name} — Jordan Store`,
+      title: `${category.name} — Destockage Pro`,
       description: category.description ?? undefined,
     };
   } catch {
-    return { title: "Catégorie introuvable — Jordan Store" };
+    return { title: "Catégorie introuvable — Destockage Pro" };
   }
 }
 
