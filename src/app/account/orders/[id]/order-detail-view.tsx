@@ -28,6 +28,7 @@ import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatMoney } from "@/lib/utils";
+import { RetryPaymentButton } from "@/app/checkout/status/[orderNumber]/retry-payment-button";
 
 interface OrderDetailResponse {
   order: {
@@ -205,49 +206,60 @@ export function OrderDetailView() {
           </p>
         </div>
 
-        {isCancellable && (
-          <Dialog open={isCancelOpen} onOpenChange={setIsCancelOpen}>
-            <DialogTrigger asChild>
-              <Button variant="outline" size="sm" className="text-destructive hover:text-destructive">
-                <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-                Annuler la commande
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Annuler votre commande ?</DialogTitle>
-                <DialogDescription>
-                  Cette action est définitive. Les articles réservés seront
-                  immédiatement remis en vente.
-                </DialogDescription>
-              </DialogHeader>
-              <div className="py-2">
-                <Input
-                  placeholder="Motif de l'annulation (optionnel)"
-                  value={cancelReason}
-                  onChange={(e) => setCancelReason(e.target.value)}
-                />
-              </div>
-              <DialogFooter>
-                <Button
-                  variant="outline"
-                  onClick={() => setIsCancelOpen(false)}
-                >
-                  Garder ma commande
+        <div className="flex flex-wrap items-center gap-2">
+          {order.status === "PENDING_PAYMENT" &&
+            order.paymentStatus !== "SUCCEEDED" && (
+              <RetryPaymentButton
+                orderId={order.id}
+                amountLabel={formatMoney(order.totalAmount, order.currency)}
+                size="sm"
+              />
+            )}
+
+          {isCancellable && (
+            <Dialog open={isCancelOpen} onOpenChange={setIsCancelOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" size="sm" className="text-destructive hover:text-destructive">
+                  <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
+                  Annuler la commande
                 </Button>
-                <Button
-                  variant="destructive"
-                  onClick={() => cancelMutation.mutate()}
-                  disabled={cancelMutation.isPending}
-                >
-                  {cancelMutation.isPending
-                    ? "Annulation..."
-                    : "Confirmer l'annulation"}
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        )}
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Annuler votre commande ?</DialogTitle>
+                  <DialogDescription>
+                    Cette action est définitive. Les articles réservés seront
+                    immédiatement remis en vente.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="py-2">
+                  <Input
+                    placeholder="Motif de l'annulation (optionnel)"
+                    value={cancelReason}
+                    onChange={(e) => setCancelReason(e.target.value)}
+                  />
+                </div>
+                <DialogFooter>
+                  <Button
+                    variant="outline"
+                    onClick={() => setIsCancelOpen(false)}
+                  >
+                    Garder ma commande
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    onClick={() => cancelMutation.mutate()}
+                    disabled={cancelMutation.isPending}
+                  >
+                    {cancelMutation.isPending
+                      ? "Annulation..."
+                      : "Confirmer l'annulation"}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          )}
+        </div>
       </div>
 
       {/* Suivi des étapes (Timeline) */}

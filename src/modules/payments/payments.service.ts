@@ -14,6 +14,7 @@ export async function initiateOrderPayment(
   userId: string,
   orderId: string,
   customerPhone?: string,
+  options?: { baseUrl?: string },
 ) {
   const order = await prisma.order.findUnique({
     where: { id: orderId },
@@ -42,6 +43,8 @@ export async function initiateOrderPayment(
     (order.shippingAddressSnapshot as Record<string, string>)?.phone ??
     undefined;
 
+  const cleanBaseUrl = options?.baseUrl?.replace(/\/$/, "");
+
   const result = await adapter.initiate({
     orderId: order.id,
     orderNumber: order.orderNumber,
@@ -50,6 +53,12 @@ export async function initiateOrderPayment(
     customerEmail: order.user.email,
     customerPhone: phone,
     customerName: `${order.user.firstName} ${order.user.lastName}`,
+    returnUrl: cleanBaseUrl
+      ? `${cleanBaseUrl}/checkout/status/${order.orderNumber}?session_id={CHECKOUT_SESSION_ID}`
+      : undefined,
+    cancelUrl: cleanBaseUrl
+      ? `${cleanBaseUrl}/checkout/status/${order.orderNumber}?canceled=true`
+      : undefined,
   });
 
   // Mettre à jour l'enregistrement de paiement

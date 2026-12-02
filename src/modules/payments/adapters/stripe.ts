@@ -54,7 +54,9 @@ export class StripeAdapter implements PaymentAdapter {
     const successUrl =
       params.returnUrl ??
       `${appUrl}/checkout/status/${params.orderNumber}?session_id={CHECKOUT_SESSION_ID}`;
-    const cancelUrl = params.cancelUrl ?? `${appUrl}/checkout?canceled=true`;
+    const cancelUrl =
+      params.cancelUrl ??
+      `${appUrl}/checkout/status/${params.orderNumber}?canceled=true`;
 
     const bodyParams = new URLSearchParams({
       mode: "payment",
@@ -66,6 +68,8 @@ export class StripeAdapter implements PaymentAdapter {
       customer_email: params.customerEmail,
       "metadata[orderId]": params.orderId,
       "metadata[orderNumber]": params.orderNumber,
+      "payment_intent_data[metadata][orderId]": params.orderId,
+      "payment_intent_data[metadata][orderNumber]": params.orderNumber,
       success_url: successUrl,
       cancel_url: cancelUrl,
     });

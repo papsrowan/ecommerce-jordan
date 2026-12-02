@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import {
   ArrowLeft,
   Check,
@@ -81,6 +81,15 @@ export default function CheckoutPage() {
   const [selectedPaymentProvider, setSelectedPaymentProvider] =
     useState<PaymentProviderChoice>("CARD");
   const [orderNotes, setOrderNotes] = useState<string>("");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("canceled") === "true") {
+      toast.info(
+        "Paiement par carte annulé. Vous pouvez reprendre votre règlement depuis vos commandes.",
+      );
+    }
+  }, []);
 
   // Récupération du panier
   const { data: cartData, isLoading: isCartLoading } = useQuery<CartResponse>({
