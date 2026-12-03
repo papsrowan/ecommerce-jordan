@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { MapPin, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,9 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PhoneInput } from "@/components/ui/phone-input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EU_COUNTRIES, getEuCountryName } from "@/lib/constants/eu-countries";
 import { addressSchema, type AddressInput } from "@/modules/auth/auth.schemas";
 
 interface AddressItem {
@@ -56,14 +58,18 @@ export default function AddressesPage() {
       label: "Domicile",
       fullName: "",
       phone: "",
-      country: "CM",
-      city: "Douala",
+      country: "",
+      city: "",
       district: "",
       street: "",
       postalCode: "",
       notes: "",
       isDefault: false,
     },
+  });
+  const selectedCountry = useWatch({
+    control: form.control,
+    name: "country",
   });
 
   async function onCreate(values: AddressInput) {
@@ -147,25 +153,53 @@ export default function AddressesPage() {
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label htmlFor="phone">Téléphone</Label>
-                  <Input id="phone" {...form.register("phone")} />
+                  <Controller
+                    control={form.control}
+                    name="phone"
+                    render={({ field }) => (
+                      <PhoneInput
+                        id="phone"
+                        name={field.name}
+                        value={field.value ?? ""}
+                        countryCode={selectedCountry}
+                        onChange={field.onChange}
+                        onBlur={field.onBlur}
+                      />
+                    )}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="country">Pays (Union européenne)</Label>
+                  <select
+                    id="country"
+                    {...form.register("country")}
+                    className="flex h-10 w-full rounded-md border border-input bg-card px-3 py-2 text-sm text-foreground ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+                  >
+                    <option value=""></option>
+                    {EU_COUNTRIES.map((country) => (
+                      <option key={country.code} value={country.code}>
+                        {country.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="postalCode">Code postal</Label>
+                  <Input id="postalCode" {...form.register("postalCode")} />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="city">Ville</Label>
                   <Input id="city" {...form.register("city")} />
                 </div>
               </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <Label htmlFor="district">Quartier</Label>
-                  <Input id="district" {...form.register("district")} />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="country">Pays (code ISO)</Label>
-                  <Input id="country" {...form.register("country")} />
-                </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="district">Complément d&apos;adresse</Label>
+                <Input id="district" {...form.register("district")} />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="street">Rue / Repère</Label>
+                <Label htmlFor="street">Adresse / Rue</Label>
                 <Input id="street" {...form.register("street")} />
               </div>
               <label className="flex items-center gap-2 text-sm">
@@ -216,8 +250,10 @@ export default function AddressesPage() {
                 <p className="font-medium text-foreground">{addr.fullName}</p>
                 <p>{addr.street}</p>
                 <p>
-                  {addr.district ? `${addr.district}, ` : ""}
-                  {addr.city} ({addr.country})
+                  {addr.postalCode ? `${addr.postalCode} ` : ""}
+                  {addr.city}
+                  {addr.district ? ` (${addr.district})` : ""},{" "}
+                  {getEuCountryName(addr.country)}
                 </p>
                 <p>{addr.phone}</p>
                 <div className="flex items-center gap-2 pt-3">

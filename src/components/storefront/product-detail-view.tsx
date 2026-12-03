@@ -531,7 +531,6 @@ export function ProductDetailView({
                   id="reviewTitle"
                   value={reviewTitle}
                   onChange={(e) => setReviewTitle(e.target.value)}
-                  placeholder="Excellent confort"
                 />
               </div>
               <div className="space-y-1.5">
@@ -540,7 +539,6 @@ export function ProductDetailView({
                   id="reviewComment"
                   value={reviewComment}
                   onChange={(e) => setReviewComment(e.target.value)}
-                  placeholder="Qualité des matériaux, taille..."
                 />
               </div>
               <Button

@@ -139,7 +139,6 @@ export default function AdminCouponsPage() {
                 <Label htmlFor="cCode">Code promo *</Label>
                 <Input
                   id="cCode"
-                  placeholder="Ex: PROMO2026"
                   value={code}
                   onChange={(e) => setCode(e.target.value.toUpperCase())}
                   className="mt-1 uppercase font-mono"
@@ -150,7 +149,6 @@ export default function AdminCouponsPage() {
                 <Label htmlFor="cDesc">Description</Label>
                 <Input
                   id="cDesc"
-                  placeholder="Ex: -15% pour le lancement"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   className="mt-1"

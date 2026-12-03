@@ -297,7 +297,6 @@ export default function AdminOrdersPage() {
                 <Label htmlFor="trk">Numéro de suivi transporteur</Label>
                 <Input
                   id="trk"
-                  placeholder="Ex: DHL-2026-999 ou CAMPOST-01"
                   value={trackingNumber}
                   onChange={(e) => setTrackingNumber(e.target.value)}
                   className="mt-1"
@@ -309,7 +308,6 @@ export default function AdminOrdersPage() {
               <Label htmlFor="orderNote">Note administrative / interne</Label>
               <Input
                 id="orderNote"
-                placeholder="Ex: Préparé par entrepôt Akwa"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 className="mt-1"

@@ -3,14 +3,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Minus, Plus, ShoppingBag, Tag, Trash2 } from "lucide-react";
-import { Suspense, useState } from "react";
+import { ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { Suspense } from "react";
 import { toast } from "sonner";
 import { StoreFooter } from "@/components/layout/store-footer";
 import { StoreHeader } from "@/components/layout/store-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatMoney } from "@/lib/utils";
@@ -22,7 +21,6 @@ interface CartResponse {
 
 export default function CartPage() {
   const queryClient = useQueryClient();
-  const [couponCode, setCouponCode] = useState("");
 
   const { data, isLoading, isError } = useQuery<CartResponse>({
     queryKey: ["cart"],
@@ -83,55 +81,6 @@ export default function CartPage() {
     onSuccess: (data: CartResponse) => {
       queryClient.setQueryData(["cart"], data);
       toast.success("Article retiré du panier");
-    },
-    onError: (err: Error) => {
-      toast.error(err.message);
-    },
-  });
-
-  const applyCouponMutation = useMutation({
-    mutationFn: async (code: string) => {
-      const res = await fetch("/api/cart/coupon", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ code }),
-      });
-      const json = await res.json();
-      if (!res.ok) {
-        throw new Error(
-          json?.error?.message ?? "Code promotionnel invalide.",
-        );
-      }
-      return json;
-    },
-    onSuccess: (data: { cart: SerializedCart; message: string }) => {
-      queryClient.setQueryData(["cart"], { cart: data.cart });
-      setCouponCode("");
-      toast.success(data.message);
-    },
-    onError: (err: Error) => {
-      toast.error(err.message);
-    },
-  });
-
-  const removeCouponMutation = useMutation({
-    mutationFn: async () => {
-      const res = await fetch("/api/cart/coupon", {
-        method: "DELETE",
-        credentials: "include",
-      });
-      const json = await res.json();
-      if (!res.ok) {
-        throw new Error(
-          json?.error?.message ?? "Impossible de retirer le coupon.",
-        );
-      }
-      return json;
-    },
-    onSuccess: (data: { cart: SerializedCart; message: string }) => {
-      queryClient.setQueryData(["cart"], { cart: data.cart });
-      toast.success(data.message);
     },
     onError: (err: Error) => {
       toast.error(err.message);
@@ -286,61 +235,6 @@ export default function CartPage() {
                   </CardContent>
                 </Card>
               ))}
-
-              {/* Code promotionnel */}
-              <Card>
-                <CardContent className="p-4 sm:p-6">
-                  {cart.coupon ? (
-                    <div className="flex items-center justify-between bg-secondary/50 rounded-lg p-3">
-                      <div className="flex items-center gap-2">
-                        <Tag className="h-4 w-4 text-accent" />
-                        <div>
-                          <span className="text-sm font-bold text-foreground">
-                            {cart.coupon.code}
-                          </span>
-                          <span className="ml-2 text-xs text-muted-foreground">
-                            {cart.coupon.discountType === "PERCENTAGE"
-                              ? `(-${cart.coupon.discountValue}%)`
-                              : `(-${formatMoney(cart.coupon.discountValue, cart.currency)})`}
-                          </span>
-                        </div>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => removeCouponMutation.mutate()}
-                        disabled={removeCouponMutation.isPending}
-                        className="text-xs text-destructive hover:text-destructive"
-                      >
-                        Retirer
-                      </Button>
-                    </div>
-                  ) : (
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        if (couponCode.trim()) {
-                          applyCouponMutation.mutate(couponCode.trim());
-                        }
-                      }}
-                      className="flex gap-2"
-                    >
-                      <Input
-                        placeholder="Code promo (ex: WELCOME10)"
-                        value={couponCode}
-                        onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                        className="uppercase font-mono"
-                      />
-                      <Button
-                        type="submit"
-                        disabled={!couponCode.trim() || applyCouponMutation.isPending}
-                      >
-                        Appliquer
-                      </Button>
-                    </form>
-                  )}
-                </CardContent>
-              </Card>
             </div>
 
             {/* Récapitulatif de la commande */}
@@ -357,13 +251,6 @@ export default function CartPage() {
                         {formatMoney(cart.subtotal, cart.currency)}
                       </span>
                     </div>
-
-                    {cart.discountAmount > 0 && (
-                      <div className="flex justify-between text-accent font-medium">
-                        <span>Réduction</span>
-                        <span>-{formatMoney(cart.discountAmount, cart.currency)}</span>
-                      </div>
-                    )}
 
                     <div className="flex justify-between text-muted-foreground">
                       <span>Frais de livraison</span>

@@ -137,7 +137,7 @@ model Address {
   label      String
   fullName   String
   phone      String
-  country    String   @default("CM")
+  country    String   @default("FR")
   city       String
   district   String?
   street     String

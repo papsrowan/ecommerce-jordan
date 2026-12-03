@@ -110,31 +110,24 @@ async function main() {
   });
   const shippingMethods = [
     {
-      code: "LIVRAISON_EXPRESS",
-      name: "Livraison Express \xE0 Domicile (24-48h)",
-      description: "Colis suivi remis contre signature \xE0 votre domicile ou bureau.",
-      price: 9,
-      freeThreshold: 150,
-      estimatedDaysMin: 1,
-      estimatedDaysMax: 2
-    },
-    {
-      code: "LIVRAISON_STANDARD",
-      name: "Livraison Standard Colissimo (48-72h)",
-      description: "Livraison standard suivie en France et Europe.",
-      price: 5,
-      freeThreshold: 100,
+      code: "LIVRAISON_SECURISEE",
+      name: "Livraison V\xE9lo en Carton Renforc\xE9",
+      description: "Livraison s\xE9curis\xE9e sous 48-72h, v\xE9lo pr\xE9mont\xE9 \xE0 90%.",
+      price: 29,
+      freeThreshold: 500,
       estimatedDaysMin: 2,
-      estimatedDaysMax: 3
+      estimatedDaysMax: 3,
+      isActive: true
     },
     {
-      code: "RETRAIT_DEPOT",
-      name: "Retrait Gratuit \xE0 notre Entrep\xF4t",
-      description: "Retrait sans frais \xE0 notre plateforme logistique centrale sous 24h.",
-      price: 0,
-      freeThreshold: null,
-      estimatedDaysMin: 1,
-      estimatedDaysMax: 1
+      code: "LIVRAISON_PREMIUM_MONTE",
+      name: "Livraison V\xE9lo 100% Mont\xE9 & R\xE9gl\xE9",
+      description: "Livraison par transporteur sp\xE9cialis\xE9, v\xE9lo pr\xEAt \xE0 rouler, contr\xF4l\xE9 par un technicien cycle.",
+      price: 69,
+      freeThreshold: 1500,
+      estimatedDaysMin: 3,
+      estimatedDaysMax: 5,
+      isActive: true
     }
   ];
   for (const method of shippingMethods) {
@@ -144,6 +137,12 @@ async function main() {
       create: method
     });
   }
+  await prisma.shippingMethod.updateMany({
+    where: {
+      code: { notIn: shippingMethods.map((m) => m.code) }
+    },
+    data: { isActive: false }
+  });
   const adminPasswordHash = await hashPassword("Admin@2026!Secure");
   const demoAdminPassHash = await hashPassword("AdminJordan2026!");
   const demoManagerPassHash = await hashPassword("ManagerJordan2026!");

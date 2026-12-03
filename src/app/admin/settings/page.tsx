@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PhoneInput } from "@/components/ui/phone-input";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -35,7 +36,7 @@ function SettingsForm({ settings }: { settings: StoreSettingData }) {
   const [contactPhone, setContactPhone] = useState(settings.contactPhone ?? "");
   const [currency, setCurrency] = useState(settings.currency);
   const [freeShippingThreshold, setFreeShippingThreshold] = useState(
-    settings.freeShippingThreshold ?? 75000,
+    settings.freeShippingThreshold ?? 500,
   );
   const [heroTitle, setHeroTitle] = useState(settings.heroTitle);
   const [heroSubtitle, setHeroSubtitle] = useState(settings.heroSubtitle);
@@ -122,10 +123,10 @@ function SettingsForm({ settings }: { settings: StoreSettingData }) {
             </div>
             <div>
               <Label htmlFor="sPhone">Téléphone assistance</Label>
-              <Input
+              <PhoneInput
                 id="sPhone"
                 value={contactPhone}
-                onChange={(e) => setContactPhone(e.target.value)}
+                onChange={setContactPhone}
                 className="mt-1"
               />
             </div>

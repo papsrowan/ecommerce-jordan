@@ -23,9 +23,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PhoneInput } from "@/components/ui/phone-input";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EU_COUNTRIES, getEuCountryName } from "@/lib/constants/eu-countries";
 import { formatMoney } from "@/lib/utils";
 import type { SerializedCart } from "@/modules/cart/cart-session";
 
@@ -68,8 +70,8 @@ export default function CheckoutPage() {
     label: "Livraison",
     fullName: "",
     phone: "",
-    country: "CM",
-    city: "Douala",
+    country: "",
+    city: "",
     district: "",
     street: "",
     postalCode: "",
@@ -178,6 +180,7 @@ export default function CheckoutPage() {
       if (useNewAddress || addresses.length === 0) {
         if (!newAddress.fullName.trim()) throw new Error("Nom complet requis pour la livraison.");
         if (!newAddress.phone.trim()) throw new Error("Numéro de téléphone requis.");
+        if (!newAddress.country.trim()) throw new Error("Pays requis.");
         if (!newAddress.city.trim()) throw new Error("Ville requise.");
         if (!newAddress.street.trim()) throw new Error("Adresse de rue requise.");
 
@@ -185,7 +188,7 @@ export default function CheckoutPage() {
           label: newAddress.label || "Livraison",
           fullName: newAddress.fullName.trim(),
           phone: newAddress.phone.trim(),
-          country: newAddress.country || "CM",
+          country: newAddress.country.trim(),
           city: newAddress.city.trim(),
           district: newAddress.district.trim() || null,
           street: newAddress.street.trim(),
@@ -369,8 +372,11 @@ export default function CheckoutPage() {
                               {addr.fullName}
                             </div>
                             <div className="text-xs text-muted-foreground mt-0.5">
-                              {addr.street}, {addr.city}
+                              {addr.street},{" "}
+                              {addr.postalCode ? `${addr.postalCode} ` : ""}
+                              {addr.city}
                               {addr.district && ` (${addr.district})`}
+                              {addr.country && `, ${getEuCountryName(addr.country)}`}
                             </div>
                             <div className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
                               <Phone className="h-3 w-3" />
@@ -407,6 +413,7 @@ export default function CheckoutPage() {
                         <Label htmlFor="fullName">Nom complet *</Label>
                         <Input
                           id="fullName"
+                          name="fullName"
                           value={newAddress.fullName}
                           onChange={(e) =>
                             setNewAddress({
@@ -414,22 +421,62 @@ export default function CheckoutPage() {
                               fullName: e.target.value,
                             })
                           }
-                          placeholder="Ex: Jean Dupont"
                           className="mt-1.5"
                         />
                       </div>
                       <div>
                         <Label htmlFor="phone">Numéro de téléphone *</Label>
-                        <Input
+                        <PhoneInput
                           id="phone"
+                          name="phone"
                           value={newAddress.phone}
+                          countryCode={newAddress.country}
+                          onChange={(value) =>
+                            setNewAddress({
+                              ...newAddress,
+                              phone: value,
+                            })
+                          }
+                          className="mt-1.5"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <Label htmlFor="country">Pays (Union européenne) *</Label>
+                        <select
+                          id="country"
+                          name="country"
+                          value={newAddress.country}
                           onChange={(e) =>
                             setNewAddress({
                               ...newAddress,
-                              phone: e.target.value,
+                              country: e.target.value,
                             })
                           }
-                          placeholder="Ex: +237 690 00 00 00"
+                          className="mt-1.5 flex h-10 w-full rounded-md border border-input bg-card px-3 py-2 text-sm text-foreground ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+                        >
+                          <option value=""></option>
+                          {EU_COUNTRIES.map((country) => (
+                            <option key={country.code} value={country.code}>
+                              {country.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <Label htmlFor="postalCode">Code postal</Label>
+                        <Input
+                          id="postalCode"
+                          name="postalCode"
+                          value={newAddress.postalCode}
+                          onChange={(e) =>
+                            setNewAddress({
+                              ...newAddress,
+                              postalCode: e.target.value,
+                            })
+                          }
                           className="mt-1.5"
                         />
                       </div>
@@ -440,6 +487,7 @@ export default function CheckoutPage() {
                         <Label htmlFor="city">Ville *</Label>
                         <Input
                           id="city"
+                          name="city"
                           value={newAddress.city}
                           onChange={(e) =>
                             setNewAddress({
@@ -447,14 +495,14 @@ export default function CheckoutPage() {
                               city: e.target.value,
                             })
                           }
-                          placeholder="Douala, Yaoundé..."
                           className="mt-1.5"
                         />
                       </div>
                       <div>
-                        <Label htmlFor="district">Quartier / Secteur</Label>
+                        <Label htmlFor="district">Complément d&apos;adresse</Label>
                         <Input
                           id="district"
+                          name="district"
                           value={newAddress.district}
                           onChange={(e) =>
                             setNewAddress({
@@ -462,16 +510,16 @@ export default function CheckoutPage() {
                               district: e.target.value,
                             })
                           }
-                          placeholder="Akwa, Bonapriso, Bastos..."
                           className="mt-1.5"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <Label htmlFor="street">Adresse détaillée / Rue *</Label>
+                      <Label htmlFor="street">Adresse / Rue *</Label>
                       <Input
                         id="street"
+                        name="street"
                         value={newAddress.street}
                         onChange={(e) =>
                           setNewAddress({
@@ -479,7 +527,6 @@ export default function CheckoutPage() {
                             street: e.target.value,
                           })
                         }
-                        placeholder="Immeuble, repère précis, numéro de porte..."
                         className="mt-1.5"
                       />
                     </div>
@@ -614,7 +661,6 @@ export default function CheckoutPage() {
                     id="orderNotes"
                     value={orderNotes}
                     onChange={(e) => setOrderNotes(e.target.value)}
-                    placeholder="Ex: Sonner à l'interphone 3B, appeler avant d'arriver..."
                     className="mt-1.5 text-sm"
                     rows={2}
                   />

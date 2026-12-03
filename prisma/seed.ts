@@ -114,34 +114,28 @@ async function main() {
     },
   });
 
-  // 3. Shipping Methods
+  // 3. Shipping Methods (uniquement livraison vélo carton renforcé & 100% monté)
   const shippingMethods = [
     {
-      code: "LIVRAISON_EXPRESS",
-      name: "Livraison Express à Domicile (24-48h)",
-      description: "Colis suivi remis contre signature à votre domicile ou bureau.",
-      price: 9,
-      freeThreshold: 150,
-      estimatedDaysMin: 1,
-      estimatedDaysMax: 2,
-    },
-    {
-      code: "LIVRAISON_STANDARD",
-      name: "Livraison Standard Colissimo (48-72h)",
-      description: "Livraison standard suivie en France et Europe.",
-      price: 5,
-      freeThreshold: 100,
+      code: "LIVRAISON_SECURISEE",
+      name: "Livraison Vélo en Carton Renforcé",
+      description: "Livraison sécurisée sous 48-72h, vélo prémonté à 90%.",
+      price: 29,
+      freeThreshold: 500,
       estimatedDaysMin: 2,
       estimatedDaysMax: 3,
+      isActive: true,
     },
     {
-      code: "RETRAIT_DEPOT",
-      name: "Retrait Gratuit à notre Entrepôt",
-      description: "Retrait sans frais à notre plateforme logistique centrale sous 24h.",
-      price: 0,
-      freeThreshold: null,
-      estimatedDaysMin: 1,
-      estimatedDaysMax: 1,
+      code: "LIVRAISON_PREMIUM_MONTE",
+      name: "Livraison Vélo 100% Monté & Réglé",
+      description:
+        "Livraison par transporteur spécialisé, vélo prêt à rouler, contrôlé par un technicien cycle.",
+      price: 69,
+      freeThreshold: 1500,
+      estimatedDaysMin: 3,
+      estimatedDaysMax: 5,
+      isActive: true,
     },
   ];
 
@@ -152,6 +146,13 @@ async function main() {
       create: method,
     });
   }
+
+  await prisma.shippingMethod.updateMany({
+    where: {
+      code: { notIn: shippingMethods.map((m) => m.code) },
+    },
+    data: { isActive: false },
+  });
 
   // 4. Demo Users
   const adminPasswordHash = await hashPassword("Admin@2026!Secure");

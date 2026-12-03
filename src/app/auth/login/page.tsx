@@ -89,7 +89,6 @@ function LoginForm() {
               id="email"
               type="email"
               autoComplete="email"
-              placeholder="vous@exemple.com"
               {...register("email")}
             />
             {errors.email && (

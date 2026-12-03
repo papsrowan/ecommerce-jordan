@@ -239,7 +239,6 @@ export default function AdminInventoryPage() {
                 id="adjReason"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                placeholder="Ex: Réception arrivage, Inventaire tournant, Casse..."
                 className="mt-1"
               />
             </div>

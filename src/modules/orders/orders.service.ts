@@ -8,6 +8,7 @@ import {
 } from "@prisma/client";
 import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/db/prisma";
+import { isAllowedShippingMethodCode } from "@/lib/constants/shipping";
 import { AppError } from "@/lib/errors/app-error";
 import { clearCart, computeCartTotals, getOrCreateCart } from "@/modules/cart/cart.service";
 import { formatMoney } from "@/lib/utils";
@@ -32,7 +33,7 @@ export async function createOrder(userId: string, input: CheckoutInput) {
   const shippingMethod = await prisma.shippingMethod.findUnique({
     where: { id: input.shippingMethodId, isActive: true },
   });
-  if (!shippingMethod) {
+  if (!shippingMethod || !isAllowedShippingMethodCode(shippingMethod.code)) {
     throw AppError.badRequest("Méthode de livraison invalide.");
   }
 

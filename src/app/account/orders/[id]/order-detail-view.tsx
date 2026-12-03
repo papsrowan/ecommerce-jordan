@@ -25,6 +25,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatMoney } from "@/lib/utils";
@@ -232,9 +233,12 @@ export function OrderDetailView() {
                     immédiatement remis en vente.
                   </DialogDescription>
                 </DialogHeader>
-                <div className="py-2">
+                <div className="space-y-1.5 py-2">
+                  <Label htmlFor="cancelReason">
+                    Motif de l&apos;annulation (optionnel)
+                  </Label>
                   <Input
-                    placeholder="Motif de l'annulation (optionnel)"
+                    id="cancelReason"
                     value={cancelReason}
                     onChange={(e) => setCancelReason(e.target.value)}
                   />

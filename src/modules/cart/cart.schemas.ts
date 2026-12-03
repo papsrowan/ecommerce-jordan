@@ -19,7 +19,7 @@ const inlineAddressSchema = z.object({
   label: z.string().trim().min(2).max(40).default("Livraison"),
   fullName: z.string().trim().min(2, "Nom complet requis.").max(100),
   phone: z.string().trim().min(6, "Téléphone requis.").max(30),
-  country: z.string().trim().min(2).max(4).default("CM"),
+  country: z.string().trim().min(2, "Pays requis.").max(4),
   city: z.string().trim().min(2, "Ville requise.").max(80),
   district: z.string().trim().max(80).optional().nullable(),
   street: z.string().trim().min(4, "Adresse détaillée requise.").max(200),

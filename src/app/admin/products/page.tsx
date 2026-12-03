@@ -250,7 +250,6 @@ export default function AdminProductsPage() {
                     id="pName"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Ex: Air Jordan 1 High OG"
                     className="mt-1"
                   />
                 </div>
@@ -260,7 +259,6 @@ export default function AdminProductsPage() {
                     id="pSub"
                     value={subtitle}
                     onChange={(e) => setSubtitle(e.target.value)}
-                    placeholder="Ex: Chaussure pour Homme"
                     className="mt-1"
                   />
                 </div>
@@ -272,7 +270,6 @@ export default function AdminProductsPage() {
                   id="pDesc"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Histoire de la silhouette, matériaux, amorti Air..."
                   className="mt-1"
                   rows={3}
                 />
@@ -298,7 +295,6 @@ export default function AdminProductsPage() {
                     onChange={(e) =>
                       setCompareAtPrice(e.target.value ? Number(e.target.value) : "")
                     }
-                    placeholder="Ex: 1599"
                     className="mt-1"
                   />
                   <p className="text-2xs text-muted-foreground mt-0.5">
@@ -309,7 +305,7 @@ export default function AdminProductsPage() {
                   <Label htmlFor="pCat">Catégorie *</Label>
                   <Select value={categoryId} onValueChange={setCategoryId}>
                     <SelectTrigger className="mt-1">
-                      <SelectValue placeholder="Sélectionner une catégorie" />
+                      <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       {categories.map((c) => (
@@ -327,7 +323,6 @@ export default function AdminProductsPage() {
                   id="pImg"
                   value={imageUrl}
                   onChange={(e) => setImageUrl(e.target.value)}
-                  placeholder="https://..."
                   className="mt-1"
                 />
               </div>
@@ -352,7 +347,6 @@ export default function AdminProductsPage() {
                       id="vSku"
                       value={variantSku}
                       onChange={(e) => setVariantSku(e.target.value)}
-                      placeholder="Généré auto si vide"
                       className="mt-1"
                     />
                   </div>
@@ -580,7 +574,6 @@ export default function AdminProductsPage() {
                 onChange={(e) =>
                   setEditCompareAtPrice(e.target.value ? Number(e.target.value) : "")
                 }
-                placeholder="Ex: 1999 (laisser vide si pas de promo)"
                 className="mt-1"
               />
               <p className="text-xs text-muted-foreground mt-1">

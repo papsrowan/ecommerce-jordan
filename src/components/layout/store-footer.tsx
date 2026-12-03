@@ -102,7 +102,7 @@ export function StoreFooter() {
           </div>
         </div>
         <div className="mt-10 border-t border-border pt-6 text-xs text-muted-foreground">
-          © 2026 Destockage Pro. Tous droits réservés.
+          © 2024 Destockage Pro. Tous droits réservés.
         </div>
       </div>
     </footer>

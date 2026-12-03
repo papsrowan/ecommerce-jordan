@@ -134,7 +134,6 @@ export default function AdminCategoriesPage() {
                   id="catName"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Ex: Vélos de Piste, Vélos Enfants..."
                   className="mt-1"
                 />
               </div>
@@ -145,7 +144,6 @@ export default function AdminCategoriesPage() {
                   id="catDesc"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Description affichée en haut du rayon pour guider les cyclistes..."
                   className="mt-1"
                   rows={3}
                 />
@@ -158,7 +156,6 @@ export default function AdminCategoriesPage() {
                   type="number"
                   value={sortOrder}
                   onChange={(e) => setSortOrder(Number(e.target.value))}
-                  placeholder="0"
                   className="mt-1"
                 />
                 <p className="text-xs text-muted-foreground mt-1">
