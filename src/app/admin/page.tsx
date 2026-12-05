@@ -51,6 +51,13 @@ interface DashboardData {
     status: string;
     paymentStatus: string;
     createdAt: string;
+    items: Array<{
+      id: string;
+      productName: string;
+      variantName: string;
+      quantity: number;
+      imageUrl: string | null;
+    }>;
   }>;
   salesTimeline: Array<{
     date: string;
@@ -281,6 +288,13 @@ export default function AdminDashboardPage() {
                       <div className="text-muted-foreground mt-0.5">
                         {order.customerName} ({order.customerEmail})
                       </div>
+                      {order.items && order.items.length > 0 && (
+                        <div className="text-2xs text-foreground/80 mt-1 line-clamp-2">
+                          {order.items
+                            .map((item) => `${item.quantity}× ${item.productName}`)
+                            .join(" · ")}
+                        </div>
+                      )}
                     </div>
 
                     <div className="flex items-center gap-4">

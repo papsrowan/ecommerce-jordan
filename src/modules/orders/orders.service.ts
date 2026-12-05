@@ -238,12 +238,18 @@ export async function getUserOrders(userId: string, page = 1, limit = 10) {
       where: { userId },
       include: {
         items: {
-          take: 3,
           include: {
             variant: {
-              include: {
+              select: {
                 product: {
-                  include: { images: { where: { isPrimary: true }, take: 1 } },
+                  select: {
+                    slug: true,
+                    images: {
+                      where: { isPrimary: true },
+                      take: 1,
+                      select: { url: true },
+                    },
+                  },
                 },
               },
             },
@@ -467,8 +473,40 @@ export async function adminListOrders(
       where,
       include: {
         user: { select: { id: true, firstName: true, lastName: true, email: true } },
+        items: {
+          select: {
+            id: true,
+            productName: true,
+            variantName: true,
+            sku: true,
+            imageUrl: true,
+            quantity: true,
+            unitPrice: true,
+            lineTotal: true,
+            variant: {
+              select: {
+                product: {
+                  select: {
+                    slug: true,
+                    images: {
+                      where: { isPrimary: true },
+                      take: 1,
+                      select: { url: true },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
         payments: { select: { status: true, provider: true }, take: 1 },
-        shipment: { select: { status: true, trackingNumber: true } },
+        shipment: {
+          select: {
+            status: true,
+            trackingNumber: true,
+            shippingMethod: { select: { name: true } },
+          },
+        },
         _count: { select: { items: true } },
       },
       orderBy: { createdAt: "desc" },

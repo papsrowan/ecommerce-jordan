@@ -1,8 +1,10 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
-// lucide-react icons removed
+import { Eye, Package } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,6 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
 import {
   Table,
   TableBody,
@@ -33,14 +36,47 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getEuCountryName } from "@/lib/constants/eu-countries";
 import { formatMoney } from "@/lib/utils";
+
+interface AdminOrderProductItem {
+  id: string;
+  productName: string;
+  variantName: string;
+  sku: string;
+  imageUrl: string | null;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+  variant?: {
+    product?: {
+      slug: string;
+      images: Array<{ url: string }>;
+    };
+  } | null;
+}
+
+interface AdminShippingAddressSnapshot {
+  fullName?: string;
+  phone?: string;
+  country?: string;
+  city?: string;
+  district?: string | null;
+  street?: string;
+  postalCode?: string | null;
+}
 
 interface AdminOrderItem {
   id: string;
   orderNumber: string;
   status: string;
+  subtotalAmount: number;
+  discountAmount: number;
+  shippingAmount: number;
   totalAmount: number;
   currency: string;
+  notes?: string | null;
+  shippingAddressSnapshot?: AdminShippingAddressSnapshot | null;
   createdAt: string;
   user: {
     id: string;
@@ -48,6 +84,7 @@ interface AdminOrderItem {
     lastName: string;
     email: string;
   };
+  items: AdminOrderProductItem[];
   payments: Array<{
     status: string;
     provider: string;
@@ -55,6 +92,7 @@ interface AdminOrderItem {
   shipment: {
     status: string;
     trackingNumber: string | null;
+    shippingMethod?: { name: string } | null;
   } | null;
   _count: {
     items: number;
@@ -86,8 +124,9 @@ export default function AdminOrdersPage() {
   const [selectedStatus, setSelectedStatus] = useState("ALL");
   const [page, setPage] = useState(1);
 
-  // État de mise à jour de statut
+  // État de mise à jour de statut & aperçu détaillé
   const [selectedOrder, setSelectedOrder] = useState<AdminOrderItem | null>(null);
+  const [detailOrder, setDetailOrder] = useState<AdminOrderItem | null>(null);
   const [newStatus, setNewStatus] = useState<string>("PROCESSING");
   const [trackingNumber, setTrackingNumber] = useState("");
   const [note, setNote] = useState("");
@@ -188,7 +227,7 @@ export default function AdminOrdersPage() {
                   <TableHead>Numéro</TableHead>
                   <TableHead>Client</TableHead>
                   <TableHead>Date</TableHead>
-                  <TableHead>Articles</TableHead>
+                  <TableHead className="min-w-[260px]">Produits commandés</TableHead>
                   <TableHead>Montant</TableHead>
                   <TableHead>Paiement</TableHead>
                   <TableHead>Statut</TableHead>
@@ -198,12 +237,13 @@ export default function AdminOrdersPage() {
               <TableBody>
                 {data?.orders.map((order) => {
                   const payment = order.payments[0];
+                  const items = order.items ?? [];
                   return (
                     <TableRow key={order.id}>
-                      <TableCell className="font-mono font-bold text-xs">
+                      <TableCell className="font-mono font-bold text-xs align-top">
                         {order.orderNumber}
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="align-top">
                         <div className="font-semibold text-xs text-foreground">
                           {order.user.firstName} {order.user.lastName}
                         </div>
@@ -211,21 +251,91 @@ export default function AdminOrdersPage() {
                           {order.user.email}
                         </div>
                       </TableCell>
-                      <TableCell className="text-xs text-muted-foreground">
+                      <TableCell className="text-xs text-muted-foreground align-top">
                         {new Date(order.createdAt).toLocaleDateString("fr-FR")}
                       </TableCell>
-                      <TableCell className="text-xs">
-                        {order._count.items} article(s)
+                      <TableCell className="align-top">
+                        <div className="space-y-1.5">
+                          {items.slice(0, 3).map((item) => {
+                            const thumb =
+                              item.imageUrl ??
+                              item.variant?.product?.images?.[0]?.url ??
+                              null;
+                            const slug = item.variant?.product?.slug;
+                            return (
+                              <div
+                                key={item.id}
+                                className="flex items-center gap-2 text-xs"
+                              >
+                                <div className="relative h-8 w-8 shrink-0 overflow-hidden rounded border border-border bg-secondary">
+                                  {thumb ? (
+                                    <Image
+                                      src={thumb}
+                                      alt={item.productName}
+                                      fill
+                                      className="object-cover"
+                                    />
+                                  ) : (
+                                    <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                                      <Package className="h-3.5 w-3.5" />
+                                    </div>
+                                  )}
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="shrink-0 rounded bg-secondary px-1.5 py-0.5 font-mono text-2xs font-bold text-foreground">
+                                      ×{item.quantity}
+                                    </span>
+                                    {slug ? (
+                                      <Link
+                                        href={`/products/${slug}`}
+                                        className="truncate font-medium text-foreground hover:underline"
+                                        title={item.productName}
+                                      >
+                                        {item.productName}
+                                      </Link>
+                                    ) : (
+                                      <span
+                                        className="truncate font-medium text-foreground"
+                                        title={item.productName}
+                                      >
+                                        {item.productName}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="text-2xs text-muted-foreground truncate">
+                                    {item.variantName} ·{" "}
+                                    {formatMoney(item.lineTotal, order.currency)}
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                          {items.length > 3 && (
+                            <button
+                              type="button"
+                              onClick={() => setDetailOrder(order)}
+                              className="text-2xs font-semibold text-primary hover:underline cursor-pointer"
+                            >
+                              +{items.length - 3} autre(s) produit(s) — voir tout
+                            </button>
+                          )}
+                          {items.length === 0 && (
+                            <span className="text-xs text-muted-foreground">
+                              {order._count.items} article(s)
+                            </span>
+                          )}
+                        </div>
                       </TableCell>
-                      <TableCell className="font-bold text-xs">
+                      <TableCell className="font-bold text-xs align-top">
                         {formatMoney(order.totalAmount, order.currency)}
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="align-top">
                         <Badge variant="outline" className="text-2xs">
                           {payment?.provider ?? "N/A"} : {payment?.status ?? "—"}
                         </Badge>
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="align-top">
                         <Badge
                           variant={
                             order.status === "DELIVERED"
@@ -239,20 +349,31 @@ export default function AdminOrdersPage() {
                           {order.status}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-right">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="text-xs h-8"
-                          onClick={() => {
-                            setSelectedOrder(order);
-                            setNewStatus(order.status);
-                            setTrackingNumber(order.shipment?.trackingNumber ?? "");
-                            setIsUpdateOpen(true);
-                          }}
-                        >
-                          Modifier statut
-                        </Button>
+                      <TableCell className="text-right align-top">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-xs h-8"
+                            onClick={() => setDetailOrder(order)}
+                          >
+                            <Eye className="h-3.5 w-3.5 mr-1" />
+                            Détails
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="text-xs h-8"
+                            onClick={() => {
+                              setSelectedOrder(order);
+                              setNewStatus(order.status);
+                              setTrackingNumber(order.shipment?.trackingNumber ?? "");
+                              setIsUpdateOpen(true);
+                            }}
+                          >
+                            Modifier statut
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   );
@@ -326,6 +447,165 @@ export default function AdminOrdersPage() {
               {updateStatusMutation.isPending
                 ? "Mise à jour..."
                 : "Appliquer le statut"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal de détail complet d'une commande */}
+      <Dialog
+        open={!!detailOrder}
+        onOpenChange={(open) => !open && setDetailOrder(null)}
+      >
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>
+              Commande {detailOrder?.orderNumber}
+            </DialogTitle>
+            <DialogDescription>
+              {detailOrder
+                ? `${detailOrder.user.firstName} ${detailOrder.user.lastName} (${detailOrder.user.email}) — ${new Date(detailOrder.createdAt).toLocaleDateString("fr-FR")}`
+                : ""}
+            </DialogDescription>
+          </DialogHeader>
+
+          {detailOrder && (
+            <div className="space-y-4 py-2">
+              <div className="space-y-2.5">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  Produits commandés ({detailOrder.items.length})
+                </h4>
+                <div className="divide-y divide-border rounded-lg border border-border">
+                  {detailOrder.items.map((item) => {
+                    const thumb =
+                      item.imageUrl ??
+                      item.variant?.product?.images?.[0]?.url ??
+                      null;
+                    const slug = item.variant?.product?.slug;
+                    return (
+                      <div
+                        key={item.id}
+                        className="flex items-center justify-between gap-3 p-3 text-xs"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-md border border-border bg-secondary">
+                            {thumb ? (
+                              <Image
+                                src={thumb}
+                                alt={item.productName}
+                                fill
+                                className="object-cover"
+                              />
+                            ) : (
+                              <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                                <Package className="h-4 w-4" />
+                              </div>
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            {slug ? (
+                              <Link
+                                href={`/products/${slug}`}
+                                className="font-semibold text-foreground hover:underline block truncate"
+                              >
+                                {item.productName}
+                              </Link>
+                            ) : (
+                              <div className="font-semibold text-foreground truncate">
+                                {item.productName}
+                              </div>
+                            )}
+                            <div className="text-muted-foreground">
+                              {item.variantName} · SKU : {item.sku}
+                            </div>
+                            <div className="text-muted-foreground">
+                              {formatMoney(item.unitPrice, detailOrder.currency)} ×{" "}
+                              {item.quantity}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="font-bold text-foreground shrink-0">
+                          {formatMoney(item.lineTotal, detailOrder.currency)}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {detailOrder.shippingAddressSnapshot && (
+                <div className="rounded-lg border border-border bg-secondary/20 p-3 text-xs space-y-1">
+                  <div className="font-bold uppercase tracking-wider text-muted-foreground text-2xs">
+                    Livraison
+                  </div>
+                  <div className="font-semibold text-foreground">
+                    {detailOrder.shippingAddressSnapshot.fullName}
+                  </div>
+                  <div className="text-muted-foreground">
+                    {detailOrder.shippingAddressSnapshot.street}
+                    {detailOrder.shippingAddressSnapshot.district
+                      ? ` (${detailOrder.shippingAddressSnapshot.district})`
+                      : ""}
+                    ,{" "}
+                    {detailOrder.shippingAddressSnapshot.postalCode
+                      ? `${detailOrder.shippingAddressSnapshot.postalCode} `
+                      : ""}
+                    {detailOrder.shippingAddressSnapshot.city}
+                    {detailOrder.shippingAddressSnapshot.country
+                      ? `, ${getEuCountryName(detailOrder.shippingAddressSnapshot.country)}`
+                      : ""}
+                  </div>
+                  {detailOrder.shippingAddressSnapshot.phone && (
+                    <div className="text-muted-foreground">
+                      Tél : {detailOrder.shippingAddressSnapshot.phone}
+                    </div>
+                  )}
+                  {detailOrder.shipment?.shippingMethod?.name && (
+                    <div className="text-foreground pt-1">
+                      Mode : {detailOrder.shipment.shippingMethod.name}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <Separator />
+
+              <div className="space-y-1.5 text-xs">
+                <div className="flex justify-between text-muted-foreground">
+                  <span>Sous-total</span>
+                  <span>
+                    {formatMoney(detailOrder.subtotalAmount, detailOrder.currency)}
+                  </span>
+                </div>
+                {detailOrder.discountAmount > 0 && (
+                  <div className="flex justify-between text-accent">
+                    <span>Réduction</span>
+                    <span>
+                      -{formatMoney(detailOrder.discountAmount, detailOrder.currency)}
+                    </span>
+                  </div>
+                )}
+                <div className="flex justify-between text-muted-foreground">
+                  <span>Livraison</span>
+                  <span>
+                    {detailOrder.shippingAmount === 0
+                      ? "Gratuit"
+                      : formatMoney(detailOrder.shippingAmount, detailOrder.currency)}
+                  </span>
+                </div>
+                <div className="flex justify-between text-sm font-bold text-foreground pt-1">
+                  <span>Total</span>
+                  <span>
+                    {formatMoney(detailOrder.totalAmount, detailOrder.currency)}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDetailOrder(null)}>
+              Fermer
             </Button>
           </DialogFooter>
         </DialogContent>

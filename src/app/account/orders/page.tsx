@@ -19,11 +19,18 @@ interface OrderItemSummary {
   currency: string;
   items: Array<{
     id: string;
-    variant: {
-      product: {
+    productName: string;
+    variantName: string;
+    imageUrl: string | null;
+    quantity: number;
+    unitPrice: number;
+    lineTotal: number;
+    variant?: {
+      product?: {
+        slug: string;
         images: Array<{ url: string }>;
       };
-    };
+    } | null;
   }>;
   payments: Array<{
     status: string;
@@ -150,40 +157,69 @@ export default function AccountOrdersPage() {
                     </div>
                   </div>
 
-                  <div className="mt-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                    {/* Miniatures d'articles */}
-                    <div className="flex items-center gap-2">
-                      {order.items.slice(0, 3).map((item, idx) => {
-                        const img = item.variant?.product?.images?.[0]?.url;
+                  <div className="mt-4 flex flex-col gap-4">
+                    {/* Liste des produits commandés */}
+                    <div className="divide-y divide-border/70 rounded-lg border border-border/70 bg-secondary/20">
+                      {order.items.map((item, idx) => {
+                        const img =
+                          item.imageUrl ??
+                          item.variant?.product?.images?.[0]?.url ??
+                          null;
+                        const slug = item.variant?.product?.slug;
                         return (
                           <div
                             key={item.id ?? idx}
-                            className="relative h-12 w-12 rounded-lg border border-border bg-secondary overflow-hidden shrink-0"
+                            className="flex items-center justify-between gap-3 p-3"
                           >
-                            {img ? (
-                              <Image
-                                src={img}
-                                alt="Produit"
-                                fill
-                                className="object-cover"
-                              />
-                            ) : null}
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className="relative h-12 w-12 rounded-lg border border-border bg-secondary overflow-hidden shrink-0">
+                                {img ? (
+                                  <Image
+                                    src={img}
+                                    alt={item.productName}
+                                    fill
+                                    className="object-cover"
+                                  />
+                                ) : (
+                                  <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                                    <Package className="h-4 w-4" />
+                                  </div>
+                                )}
+                              </div>
+                              <div className="min-w-0">
+                                {slug ? (
+                                  <Link
+                                    href={`/products/${slug}`}
+                                    className="text-sm font-semibold text-foreground hover:underline block truncate"
+                                  >
+                                    {item.productName}
+                                  </Link>
+                                ) : (
+                                  <div className="text-sm font-semibold text-foreground truncate">
+                                    {item.productName}
+                                  </div>
+                                )}
+                                <div className="text-xs text-muted-foreground">
+                                  {item.variantName} · Qté : {item.quantity}
+                                </div>
+                              </div>
+                            </div>
+                            <div className="text-sm font-semibold text-foreground shrink-0">
+                              {formatMoney(item.lineTotal, order.currency)}
+                            </div>
                           </div>
                         );
                       })}
-                      {order.items.length > 3 && (
-                        <span className="text-xs text-muted-foreground pl-1">
-                          +{order.items.length - 3} autre(s)
-                        </span>
-                      )}
                     </div>
 
-                    <Button asChild variant="outline" size="sm">
-                      <Link href={`/account/orders/${order.id}`}>
-                        Détails & Suivi
-                        <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
-                      </Link>
-                    </Button>
+                    <div className="flex justify-end">
+                      <Button asChild variant="outline" size="sm">
+                        <Link href={`/account/orders/${order.id}`}>
+                          Détails & Suivi
+                          <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+                        </Link>
+                      </Button>
+                    </div>
                   </div>
                 </CardContent>
               </Card>

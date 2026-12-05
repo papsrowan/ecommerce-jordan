@@ -1,5 +1,18 @@
 import { z } from "zod";
 
+const productImageUrlSchema = z
+  .string()
+  .trim()
+  .min(1, "Image requise")
+  .refine(
+    (val) =>
+      val.startsWith("/api/uploads/") ||
+      val.startsWith("/uploads/") ||
+      val.startsWith("/images/") ||
+      /^https?:\/\/.+/.test(val),
+    "Format d'image invalide",
+  );
+
 export const createProductSchema = z.object({
   name: z.string().trim().min(2, "Nom requis").max(200),
   subtitle: z.string().trim().max(200).optional(),
@@ -14,7 +27,7 @@ export const createProductSchema = z.object({
   images: z
     .array(
       z.object({
-        url: z.string().url("URL d'image invalide"),
+        url: productImageUrlSchema,
         altText: z.string().optional().nullable(),
         isPrimary: z.boolean().default(false),
         sortOrder: z.number().int().default(0),

@@ -6,10 +6,15 @@ import Link from "next/link";
 import { useState } from "react";
 import {
   Archive,
+  Images,
   Plus,
   Search,
 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  ProductImageUploader,
+  type UploadedProductImage,
+} from "@/components/admin/product-image-uploader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -58,6 +63,13 @@ interface ProductItem {
   variantCount: number;
   totalStock: number;
   primaryImage: string | null;
+  images: Array<{
+    id: string;
+    url: string;
+    altText: string | null;
+    isPrimary: boolean;
+    sortOrder: number;
+  }>;
 }
 
 interface ProductsResponse {
@@ -83,7 +95,7 @@ export default function AdminProductsPage() {
   const [basePrice, setBasePrice] = useState(1299);
   const [compareAtPrice, setCompareAtPrice] = useState<number | "">("");
   const [categoryId, setCategoryId] = useState("");
-  const [imageUrl, setImageUrl] = useState("");
+  const [uploadedImages, setUploadedImages] = useState<UploadedProductImage[]>([]);
   const [variantName, setVariantName] = useState("Taille Standard");
   const [variantSku, setVariantSku] = useState("");
   const [variantStock, setVariantStock] = useState(10);
@@ -92,6 +104,10 @@ export default function AdminProductsPage() {
   const [editingPriceProduct, setEditingPriceProduct] = useState<ProductItem | null>(null);
   const [editBasePrice, setEditBasePrice] = useState<number>(0);
   const [editCompareAtPrice, setEditCompareAtPrice] = useState<number | "">("");
+
+  // Édition des images d'un produit existant
+  const [editingImagesProduct, setEditingImagesProduct] = useState<ProductItem | null>(null);
+  const [editProductImages, setEditProductImages] = useState<UploadedProductImage[]>([]);
 
   // Récupérer les catégories existantes
   const { data: catData } = useQuery<{ categories: Array<{ id: string; name: string }> }>({
@@ -120,7 +136,9 @@ export default function AdminProductsPage() {
     mutationFn: async () => {
       const targetCategory = categoryId || categories[0]?.id;
       if (!targetCategory) throw new Error("Veuillez sélectionner une catégorie.");
-      if (!imageUrl.trim()) throw new Error("URL de l'image requise.");
+      if (uploadedImages.length === 0) {
+        throw new Error("Veuillez ajouter au moins une image depuis votre appareil.");
+      }
 
       const payload = {
         name: name.trim(),
@@ -130,7 +148,11 @@ export default function AdminProductsPage() {
         compareAtPrice: compareAtPrice ? Number(compareAtPrice) : null,
         currency: "EUR",
         categoryId: targetCategory,
-        images: [{ url: imageUrl.trim(), isPrimary: true, sortOrder: 0 }],
+        images: uploadedImages.map((img, idx) => ({
+          url: img.url,
+          isPrimary: img.isPrimary,
+          sortOrder: idx,
+        })),
         variants: [
           {
             name: variantName.trim(),
@@ -159,10 +181,51 @@ export default function AdminProductsPage() {
       queryClient.invalidateQueries({ queryKey: ["admin-products"] });
       setIsCreateOpen(false);
       setName("");
+      setSubtitle("");
       setDescription("");
-      setImageUrl("");
+      setUploadedImages([]);
       setCompareAtPrice("");
       toast.success("Produit créé avec succès !");
+    },
+    onError: (err: Error) => {
+      toast.error(err.message);
+    },
+  });
+
+  const updateImagesMutation = useMutation({
+    mutationFn: async () => {
+      if (!editingImagesProduct) return;
+      if (editProductImages.length === 0) {
+        throw new Error("Au moins une image est requise.");
+      }
+
+      const res = await fetch(`/api/admin/products/${editingImagesProduct.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          images: editProductImages.map((img, idx) => ({
+            url: img.url,
+            altText: img.altText ?? null,
+            isPrimary: img.isPrimary,
+            sortOrder: idx,
+          })),
+        }),
+      });
+
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(
+          json?.error?.message ?? "Erreur lors de la mise à jour des images.",
+        );
+      }
+      return json;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-products"] });
+      setEditingImagesProduct(null);
+      setEditProductImages([]);
+      toast.success("Images du produit mises à jour !");
     },
     onError: (err: Error) => {
       toast.error(err.message);
@@ -317,13 +380,12 @@ export default function AdminProductsPage() {
                   </Select>
                 </div>
               </div>
-              <div>
-                <Label htmlFor="pImg">URL de l&apos;image principale *</Label>
-                <Input
-                  id="pImg"
-                  value={imageUrl}
-                  onChange={(e) => setImageUrl(e.target.value)}
-                  className="mt-1"
+              <div className="space-y-1.5">
+                <Label>Images du produit *</Label>
+                <ProductImageUploader
+                  images={uploadedImages}
+                  onChange={setUploadedImages}
+                  disabled={createProductMutation.isPending}
                 />
               </div>
 
@@ -373,7 +435,7 @@ export default function AdminProductsPage() {
                 disabled={
                   !name.trim() ||
                   !description.trim() ||
-                  !imageUrl.trim() ||
+                  uploadedImages.length === 0 ||
                   createProductMutation.isPending
                 }
               >
@@ -493,18 +555,39 @@ export default function AdminProductsPage() {
                       )}
                     </TableCell>
                     <TableCell className="text-right">
-                      {product.isActive && (
+                      <div className="flex items-center justify-end gap-1">
                         <Button
-                          variant="ghost"
+                          variant="outline"
                           size="sm"
-                          onClick={() => deleteProductMutation.mutate(product.id)}
-                          disabled={deleteProductMutation.isPending}
-                          className="h-8 text-xs text-destructive hover:text-destructive"
+                          onClick={() => {
+                            setEditingImagesProduct(product);
+                            setEditProductImages(
+                              product.images.map((img, idx) => ({
+                                url: img.url,
+                                altText: img.altText,
+                                isPrimary: img.isPrimary,
+                                sortOrder: img.sortOrder ?? idx,
+                              })),
+                            );
+                          }}
+                          className="h-8 text-xs"
                         >
-                          <Archive className="h-3.5 w-3.5 mr-1" />
-                          Archiver
+                          <Images className="h-3.5 w-3.5 mr-1" />
+                          Images
                         </Button>
-                      )}
+                        {product.isActive && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => deleteProductMutation.mutate(product.id)}
+                            disabled={deleteProductMutation.isPending}
+                            className="h-8 text-xs text-destructive hover:text-destructive"
+                          >
+                            <Archive className="h-3.5 w-3.5 mr-1" />
+                            Archiver
+                          </Button>
+                        )}
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -594,6 +677,56 @@ export default function AdminProductsPage() {
               disabled={updatePriceMutation.isPending}
             >
               {updatePriceMutation.isPending ? "Enregistrement..." : "Appliquer le prix"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Dialogue de modification des images produit depuis l'appareil */}
+      <Dialog
+        open={!!editingImagesProduct}
+        onOpenChange={(open) => {
+          if (!open) {
+            setEditingImagesProduct(null);
+            setEditProductImages([]);
+          }
+        }}
+      >
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Modifier les images du produit</DialogTitle>
+            <DialogDescription>
+              {editingImagesProduct?.name}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="py-2">
+            <ProductImageUploader
+              images={editProductImages}
+              onChange={setEditProductImages}
+              disabled={updateImagesMutation.isPending}
+            />
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setEditingImagesProduct(null);
+                setEditProductImages([]);
+              }}
+            >
+              Annuler
+            </Button>
+            <Button
+              onClick={() => updateImagesMutation.mutate()}
+              disabled={
+                editProductImages.length === 0 || updateImagesMutation.isPending
+              }
+            >
+              {updateImagesMutation.isPending
+                ? "Enregistrement..."
+                : "Enregistrer les images"}
             </Button>
           </DialogFooter>
         </DialogContent>

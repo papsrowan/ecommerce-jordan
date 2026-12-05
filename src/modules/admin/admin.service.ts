@@ -76,6 +76,15 @@ export async function getAdminDashboardKPIs() {
       orderBy: { createdAt: "desc" },
       include: {
         user: { select: { firstName: true, lastName: true, email: true } },
+        items: {
+          select: {
+            id: true,
+            productName: true,
+            variantName: true,
+            quantity: true,
+            imageUrl: true,
+          },
+        },
       },
     }),
   ]);
@@ -142,6 +151,7 @@ export async function getAdminDashboardKPIs() {
       status: o.status,
       paymentStatus: o.paymentStatus,
       createdAt: o.createdAt,
+      items: o.items,
     })),
     salesTimeline,
   };
@@ -200,6 +210,13 @@ export async function adminListProducts(page = 1, limit = 20, q?: string) {
         variantCount: p.variants.length,
         totalStock,
         primaryImage: p.images.find((i) => i.isPrimary)?.url ?? p.images[0]?.url ?? null,
+        images: p.images.map((i) => ({
+          id: i.id,
+          url: i.url,
+          altText: i.altText,
+          isPrimary: i.isPrimary,
+          sortOrder: i.sortOrder,
+        })),
       };
     }),
     pagination: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) },
@@ -290,19 +307,37 @@ export async function adminUpdateProduct(id: string, input: UpdateProductInput) 
   const product = await prisma.product.findUnique({ where: { id } });
   if (!product) throw AppError.notFound("Produit introuvable.");
 
-  return prisma.product.update({
-    where: { id },
-    data: {
-      name: input.name,
-      subtitle: input.subtitle,
-      description: input.description,
-      basePrice: input.basePrice,
-      compareAtPrice: input.compareAtPrice,
-      categoryId: input.categoryId,
-      brandId: input.brandId,
-      isFeatured: input.isFeatured,
-      isActive: input.isActive,
-    },
+  return prisma.$transaction(async (tx) => {
+    if (input.images && input.images.length > 0) {
+      await tx.productImage.deleteMany({ where: { productId: id } });
+      await tx.productImage.createMany({
+        data: input.images.map((img, idx) => ({
+          productId: id,
+          url: img.url,
+          altText: img.altText ?? null,
+          isPrimary: img.isPrimary,
+          sortOrder: img.sortOrder ?? idx,
+        })),
+      });
+    }
+
+    return tx.product.update({
+      where: { id },
+      data: {
+        name: input.name,
+        subtitle: input.subtitle,
+        description: input.description,
+        basePrice: input.basePrice,
+        compareAtPrice: input.compareAtPrice,
+        categoryId: input.categoryId,
+        brandId: input.brandId,
+        isFeatured: input.isFeatured,
+        isActive: input.isActive,
+      },
+      include: {
+        images: { orderBy: { sortOrder: "asc" } },
+      },
+    });
   });
 }
 
