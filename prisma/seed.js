@@ -208,7 +208,15 @@ async function main() {
       }
     });
   }
-  console.log("[seed] Cleaning old legacy products, orders and categories...");
+  const existingProductsCount = await prisma.product.count();
+  const existingOrdersCount = await prisma.order.count();
+  if ((existingProductsCount > 0 || existingOrdersCount > 0) && process.env.FORCE_RESET_SEED !== "true") {
+    console.log(
+      `[seed] Donn\xE9es existantes d\xE9tect\xE9es (${existingProductsCount} produits, ${existingOrdersCount} commandes). R\xE9initialisation d\xE9mo ignor\xE9e pour pr\xE9server vos donn\xE9es.`
+    );
+    return;
+  }
+  console.log("[seed] Base vide (ou FORCE_RESET_SEED=true) : initialisation du catalogue de d\xE9monstration...");
   await prisma.shipment.deleteMany();
   await prisma.payment.deleteMany();
   await prisma.orderItem.deleteMany();
