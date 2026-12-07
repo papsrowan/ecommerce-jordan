@@ -33,8 +33,13 @@ export async function DELETE(request: Request, context: RouteContext) {
     await requirePermission("products:manage");
     const { id } = await context.params;
 
-    await adminDeleteProduct(id);
-    return NextResponse.json({ message: "Produit archivé avec succès." });
+    const result = await adminDeleteProduct(id);
+    return NextResponse.json({
+      ...result,
+      message: result.deleted
+        ? "Produit supprimé définitivement."
+        : "Produit archivé (présent dans des commandes existantes).",
+    });
   } catch (error) {
     return handleApiError(error);
   }

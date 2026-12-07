@@ -84,49 +84,39 @@ async function main() {
     update: {
       storeName: "Destockage Pro",
       storeTagline: "Le Grand D\xE9stockage Multimarques \u2014 Grandes Marques \xE0 Prix Cass\xE9s",
-      contactEmail: "contact@destockage-pro.fr",
+      contactEmail: "contact@destockagepro.online",
       contactPhone: "+33 1 89 71 30 00",
       currency: "EUR",
-      freeShippingThreshold: 150,
+      freeShippingThreshold: 0,
       heroTitle: "Grand D\xE9stockage Multimarques. Des Prix Cass\xE9s Toute l'Ann\xE9e.",
-      heroSubtitle: "High-Tech, \xC9lectrom\xE9nager, Mobilit\xE9 & V\xE9los, Maison et Outillage. Arrivages massifs en direct des constructeurs et distributeurs avec paiement 100% s\xE9curis\xE9 par carte bancaire.",
-      promoBannerText: "Livraison express offerte d\xE8s 150 \u20AC d'achat \u2014 Paiement 100% s\xE9curis\xE9 par Carte Bancaire",
+      heroSubtitle: "High-Tech, \xC9lectrom\xE9nager, Mobilit\xE9 & V\xE9los, Maison et Outillage. Arrivages massifs avec Livraison Express Pro 48-72h gratuite et paiement par virement s\xE9curis\xE9 Wise.",
+      promoBannerText: "Livraison Express Pro 48-72h gratuite sur tous les articles \u2014 Paiement par virement s\xE9curis\xE9 Wise",
       promoBannerActive: true
     },
     create: {
       id: "default",
       storeName: "Destockage Pro",
       storeTagline: "Le Grand D\xE9stockage Multimarques \u2014 Grandes Marques \xE0 Prix Cass\xE9s",
-      contactEmail: "contact@destockage-pro.fr",
+      contactEmail: "contact@destockagepro.online",
       contactPhone: "+33 1 89 71 30 00",
       currency: "EUR",
       taxRateBps: 2e3,
-      freeShippingThreshold: 150,
+      freeShippingThreshold: 0,
       heroTitle: "Grand D\xE9stockage Multimarques. Des Prix Cass\xE9s Toute l'Ann\xE9e.",
-      heroSubtitle: "High-Tech, \xC9lectrom\xE9nager, Mobilit\xE9 & V\xE9los, Maison et Outillage. Arrivages massifs en direct des constructeurs et distributeurs avec paiement 100% s\xE9curis\xE9 par carte bancaire.",
-      promoBannerText: "Livraison express offerte d\xE8s 150 \u20AC d'achat \u2014 Paiement 100% s\xE9curis\xE9 par Carte Bancaire",
+      heroSubtitle: "High-Tech, \xC9lectrom\xE9nager, Mobilit\xE9 & V\xE9los, Maison et Outillage. Arrivages massifs avec Livraison Express Pro 48-72h gratuite et paiement par virement s\xE9curis\xE9 Wise.",
+      promoBannerText: "Livraison Express Pro 48-72h gratuite sur tous les articles \u2014 Paiement par virement s\xE9curis\xE9 Wise",
       promoBannerActive: true
     }
   });
   const shippingMethods = [
     {
-      code: "LIVRAISON_SECURISEE",
-      name: "Livraison V\xE9lo en Carton Renforc\xE9",
-      description: "Livraison s\xE9curis\xE9e sous 48-72h, v\xE9lo pr\xE9mont\xE9 \xE0 90%.",
-      price: 29,
-      freeThreshold: 500,
+      code: "LIVRAISON_EXPRESS_PRO",
+      name: "Livraison Express Pro (48-72h)",
+      description: "Livraison Express Pro offerte sur tous les articles partout en Union europ\xE9enne sous 48 \xE0 72h avec suivi en temps r\xE9el.",
+      price: 0,
+      freeThreshold: 0,
       estimatedDaysMin: 2,
       estimatedDaysMax: 3,
-      isActive: true
-    },
-    {
-      code: "LIVRAISON_PREMIUM_MONTE",
-      name: "Livraison V\xE9lo 100% Mont\xE9 & R\xE9gl\xE9",
-      description: "Livraison par transporteur sp\xE9cialis\xE9, v\xE9lo pr\xEAt \xE0 rouler, contr\xF4l\xE9 par un technicien cycle.",
-      price: 69,
-      freeThreshold: 1500,
-      estimatedDaysMin: 3,
-      estimatedDaysMax: 5,
       isActive: true
     }
   ];

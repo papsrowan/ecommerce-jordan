@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { FolderTree, Plus } from "lucide-react";
+import { FolderTree, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -48,6 +48,9 @@ export default function AdminCategoriesPage() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [sortOrder, setSortOrder] = useState(0);
+  const [deletingCategory, setDeletingCategory] = useState<CategoryItem | null>(
+    null,
+  );
 
   const { data, isLoading } = useQuery<{ categories: CategoryItem[] }>({
     queryKey: ["admin-categories"],
@@ -91,6 +94,31 @@ export default function AdminCategoriesPage() {
       setName("");
       setDescription("");
       setSortOrder(0);
+    },
+    onError: (err: Error) => {
+      toast.error(err.message);
+    },
+  });
+
+  const deleteCategoryMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const res = await fetch(`/api/admin/categories/${id}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(
+          json?.error?.message ?? "Impossible de supprimer cette catégorie.",
+        );
+      }
+      return json;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
+      queryClient.invalidateQueries({ queryKey: ["categories"] });
+      setDeletingCategory(null);
+      toast.success("Catégorie supprimée avec succès.");
     },
     onError: (err: Error) => {
       toast.error(err.message);
@@ -200,7 +228,8 @@ export default function AdminCategoriesPage() {
                   <TableHead>Description</TableHead>
                   <TableHead className="text-center">Produits associés</TableHead>
                   <TableHead className="text-center">Ordre</TableHead>
-                  <TableHead className="text-right">Statut</TableHead>
+                  <TableHead className="text-center">Statut</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -217,13 +246,13 @@ export default function AdminCategoriesPage() {
                     </TableCell>
                     <TableCell className="text-center font-semibold text-sm">
                       <Badge variant="secondary">
-                        {c._count.products} vélos
+                        {c._count.products} produit(s)
                       </Badge>
                     </TableCell>
                     <TableCell className="text-center text-xs">
                       {c.sortOrder}
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-center">
                       {c.isActive ? (
                         <Badge variant="outline" className="border-emerald-500 text-emerald-600">
                           Actif
@@ -232,6 +261,18 @@ export default function AdminCategoriesPage() {
                         <Badge variant="secondary">Inactif</Badge>
                       )}
                     </TableCell>
+                    <TableCell className="text-right">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setDeletingCategory(c)}
+                        disabled={deleteCategoryMutation.isPending}
+                        className="h-8 text-xs text-destructive hover:text-destructive"
+                      >
+                        <Trash2 className="h-3.5 w-3.5 mr-1" />
+                        Supprimer
+                      </Button>
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -239,6 +280,44 @@ export default function AdminCategoriesPage() {
           )}
         </CardContent>
       </Card>
+
+      <Dialog
+        open={!!deletingCategory}
+        onOpenChange={(open) => !open && setDeletingCategory(null)}
+      >
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Supprimer cette catégorie ?</DialogTitle>
+            <DialogDescription>
+              Confirmez la suppression de la catégorie{" "}
+              <span className="font-semibold text-foreground">
+                {deletingCategory?.name}
+              </span>
+              . Les catégories contenant encore des produits doivent d&apos;abord être vidées.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setDeletingCategory(null)}
+            >
+              Annuler
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() =>
+                deletingCategory &&
+                deleteCategoryMutation.mutate(deletingCategory.id)
+              }
+              disabled={deleteCategoryMutation.isPending}
+            >
+              {deleteCategoryMutation.isPending
+                ? "Suppression..."
+                : "Confirmer la suppression"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

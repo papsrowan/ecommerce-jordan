@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { Eye, Package } from "lucide-react";
+import { CheckCircle2, ExternalLink, Eye, FileImage, Package } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -86,8 +86,11 @@ interface AdminOrderItem {
   };
   items: AdminOrderProductItem[];
   payments: Array<{
+    id?: string;
     status: string;
     provider: string;
+    receiptUrl?: string | null;
+    receiptUploadedAt?: string | null;
   }>;
   shipment: {
     status: string;
@@ -171,6 +174,37 @@ export default function AdminOrdersPage() {
       setTrackingNumber("");
       setNote("");
       toast.success("Statut de la commande mis à jour");
+    },
+    onError: (err: Error) => {
+      toast.error(err.message);
+    },
+  });
+
+  const confirmPaymentMutation = useMutation({
+    mutationFn: async (orderId: string) => {
+      const res = await fetch("/api/admin/orders", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          orderId,
+          status: "CONFIRMED",
+          note: "Bordereau de virement vérifié et paiement confirmé par l'administrateur.",
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(
+          json?.error?.message ?? "Erreur lors de la validation du paiement.",
+        );
+      }
+      return json;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-orders"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-kpis"] });
+      setDetailOrder(null);
+      toast.success("Paiement validé et commande confirmée !");
     },
     onError: (err: Error) => {
       toast.error(err.message);
@@ -331,9 +365,24 @@ export default function AdminOrdersPage() {
                         {formatMoney(order.totalAmount, order.currency)}
                       </TableCell>
                       <TableCell className="align-top">
-                        <Badge variant="outline" className="text-2xs">
-                          {payment?.provider ?? "N/A"} : {payment?.status ?? "—"}
-                        </Badge>
+                        <div className="flex flex-col gap-1">
+                          <Badge variant="outline" className="text-2xs w-fit">
+                            {payment?.provider === "BANK_TRANSFER"
+                              ? "Virement Wise"
+                              : payment?.provider ?? "N/A"}{" "}
+                            : {payment?.status ?? "—"}
+                          </Badge>
+                          {payment?.receiptUrl && (
+                            <button
+                              type="button"
+                              onClick={() => setDetailOrder(order)}
+                              className="inline-flex items-center gap-1 rounded bg-emerald-500/10 px-1.5 py-0.5 text-2xs font-semibold text-emerald-700 w-fit hover:underline cursor-pointer"
+                            >
+                              <FileImage className="h-3 w-3" />
+                              Bordereau reçu
+                            </button>
+                          )}
+                        </div>
                       </TableCell>
                       <TableCell className="align-top">
                         <Badge
@@ -568,6 +617,47 @@ export default function AdminOrdersPage() {
                 </div>
               )}
 
+              {detailOrder.payments[0]?.receiptUrl && (
+                <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs font-bold text-emerald-800">
+                      <FileImage className="h-4 w-4" />
+                      Bordereau de paiement envoyé par le client
+                    </div>
+                    <a
+                      href={detailOrder.payments[0].receiptUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                    >
+                      Ouvrir en grand
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
+                  <a
+                    href={detailOrder.payments[0].receiptUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block relative h-56 w-full overflow-hidden rounded-lg border border-border bg-card"
+                  >
+                    <Image
+                      src={detailOrder.payments[0].receiptUrl}
+                      alt="Bordereau de paiement client"
+                      fill
+                      className="object-contain"
+                    />
+                  </a>
+                  {detailOrder.payments[0].receiptUploadedAt && (
+                    <p className="text-2xs text-muted-foreground">
+                      Reçu le{" "}
+                      {new Date(
+                        detailOrder.payments[0].receiptUploadedAt,
+                      ).toLocaleString("fr-FR")}
+                    </p>
+                  )}
+                </div>
+              )}
+
               <Separator />
 
               <div className="space-y-1.5 text-xs">
@@ -603,7 +693,19 @@ export default function AdminOrdersPage() {
             </div>
           )}
 
-          <DialogFooter>
+          <DialogFooter className="gap-2">
+            {detailOrder && detailOrder.status === "PENDING_PAYMENT" && (
+              <Button
+                onClick={() => confirmPaymentMutation.mutate(detailOrder.id)}
+                disabled={confirmPaymentMutation.isPending}
+                className="bg-emerald-600 hover:bg-emerald-700 text-white"
+              >
+                <CheckCircle2 className="mr-1.5 h-4 w-4" />
+                {confirmPaymentMutation.isPending
+                  ? "Validation..."
+                  : "Valider le paiement & Confirmer"}
+              </Button>
+            )}
             <Button variant="outline" onClick={() => setDetailOrder(null)}>
               Fermer
             </Button>

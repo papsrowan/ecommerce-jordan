@@ -43,6 +43,7 @@ enum PaymentProvider {
   ORANGE_MONEY
   MTN_MOMO
   CARD
+  BANK_TRANSFER
 }
 
 enum PaymentStatus {
@@ -203,6 +204,7 @@ model Product {
   reviewCount     Int              @default(0)
   metaTitle       String?
   metaDescription String?
+  paymentUrl      String?
   images          ProductImage[]
   variants        ProductVariant[]
   reviews         Review[]
@@ -450,6 +452,8 @@ model Payment {
   idempotencyKey    String          @unique
   providerRef       String?
   checkoutUrl       String?
+  receiptUrl        String?
+  receiptUploadedAt DateTime?
   customerPhone     String?
   rawInitResponse   Json?
   rawWebhookPayload Json?

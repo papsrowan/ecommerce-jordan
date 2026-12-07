@@ -8,7 +8,7 @@ import { Suspense, useEffect, useState } from "react";
 import {
   ArrowLeft,
   Check,
-  CreditCard,
+  Landmark,
   Lock,
   Phone,
   Plus,
@@ -57,7 +57,7 @@ interface ShippingMethodItem {
   freeThreshold: number | null;
 }
 
-type PaymentProviderChoice = "CARD";
+type PaymentProviderChoice = "BANK_TRANSFER";
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -81,14 +81,14 @@ export default function CheckoutPage() {
   const [selectedShippingMethodId, setSelectedShippingMethodId] =
     useState<string>("");
   const [selectedPaymentProvider, setSelectedPaymentProvider] =
-    useState<PaymentProviderChoice>("CARD");
+    useState<PaymentProviderChoice>("BANK_TRANSFER");
   const [orderNotes, setOrderNotes] = useState<string>("");
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("canceled") === "true") {
       toast.info(
-        "Paiement par carte annulé. Vous pouvez reprendre votre règlement depuis vos commandes.",
+        "Vous pouvez finaliser votre virement sécurisé Wise depuis le détail de votre commande.",
       );
     }
   }, []);
@@ -214,41 +214,21 @@ export default function CheckoutPage() {
 
       const order = json.order;
 
-      // Initialiser le paiement Stripe et récupérer la session de redirection sécurisée
-      const payRes = await fetch("/api/payments/initiate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ orderId: order.id }),
-      });
-
-      const payData = await payRes.json();
-      if (!payRes.ok) {
-        throw new Error(payData?.error?.message ?? "Erreur lors de l'initialisation du paiement Stripe.");
-      }
-
       return {
         order,
-        checkoutUrl: payData.checkoutUrl as string | null,
       };
     },
     onSuccess: ({
       order,
-      checkoutUrl,
     }: {
       order: { id: string; orderNumber: string };
-      checkoutUrl: string | null;
     }) => {
       queryClient.invalidateQueries({ queryKey: ["cart"] });
       queryClient.invalidateQueries({ queryKey: ["orders"] });
 
-      if (checkoutUrl) {
-        toast.loading("Redirection vers la page de paiement sécurisé Stripe...");
-        window.location.href = checkoutUrl;
-        return;
-      }
-
-      toast.success("Commande validée avec succès !");
+      toast.success(
+        "Commande enregistrée ! Accès au lien de paiement sécurisé Wise...",
+      );
       router.push(`/checkout/status/${order.orderNumber}`);
     },
     onError: (err: Error) => {
@@ -547,7 +527,7 @@ export default function CheckoutPage() {
                       Mode de livraison
                     </h2>
                     <p className="text-xs text-muted-foreground">
-                      Sélectionnez la rapidité d&apos;expédition souhaitée
+                      Livraison Express Pro en 48-72h offerte sur tous les articles
                     </p>
                   </div>
                 </div>
@@ -615,40 +595,79 @@ export default function CheckoutPage() {
                       Moyen de paiement
                     </h2>
                     <p className="text-xs text-muted-foreground">
-                      Paiement 100% sécurisé et crypté par carte bancaire
+                      Virement bancaire sécurisé via Wise — simple, rapide et protégé
                     </p>
                   </div>
                 </div>
 
                 <div className="space-y-3">
-                  {/* Carte bancaire unique */}
+                  {/* Virement bancaire sécurisé Wise */}
                   <div
-                    onClick={() => setSelectedPaymentProvider("CARD")}
-                    className="p-5 rounded-xl border border-primary bg-primary/5 shadow-xs transition relative"
+                    onClick={() => setSelectedPaymentProvider("BANK_TRANSFER")}
+                    className="p-5 rounded-xl border border-emerald-600/40 bg-emerald-500/5 shadow-xs transition relative space-y-4"
                   >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <CreditCard className="h-6 w-6 text-primary" />
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="flex items-start gap-3">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-600/10 text-emerald-700">
+                          <Landmark className="h-5 w-5" />
+                        </div>
                         <div>
                           <span className="font-bold text-base text-foreground block">
-                            Carte bancaire (Visa, Mastercard, CB, Amex)
+                            Virement bancaire sécurisé (Wise)
                           </span>
-                          <span className="text-xs text-muted-foreground">
-                            Paiement immédiat, vérification 3D Secure et cryptage SSL 256 bits.
+                          <span className="text-xs text-muted-foreground leading-relaxed block mt-0.5">
+                            Règlement via lien de paiement officiel Wise (établissement financier régulé en Europe). Aucune donnée bancaire n&apos;est saisie ni stockée sur notre site.
                           </span>
                         </div>
                       </div>
-                      <Badge variant="outline" className="border-primary text-primary font-semibold">
-                        Sécurisé
+                      <Badge
+                        variant="outline"
+                        className="border-emerald-600 text-emerald-700 font-semibold"
+                      >
+                        100% Sécurisé
                       </Badge>
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-border/60 flex items-center gap-3 text-xs text-muted-foreground">
-                      <span className="font-medium text-foreground">Cartes acceptées :</span>
-                      <span className="px-2 py-0.5 rounded bg-muted font-bold text-2xs">VISA</span>
-                      <span className="px-2 py-0.5 rounded bg-muted font-bold text-2xs">MASTERCARD</span>
-                      <span className="px-2 py-0.5 rounded bg-muted font-bold text-2xs">CB</span>
-                      <span className="px-2 py-0.5 rounded bg-muted font-bold text-2xs">APPLE PAY</span>
+                    <div className="grid gap-2.5 sm:grid-cols-3 pt-3 border-t border-border/60 text-xs">
+                      <div className="rounded-lg bg-card/80 border border-border/70 p-3">
+                        <span className="font-bold text-foreground block">
+                          1. Stock réservé
+                        </span>
+                        <span className="text-muted-foreground text-2xs">
+                          Vos articles sont immédiatement bloqués dès la validation.
+                        </span>
+                      </div>
+                      <div className="rounded-lg bg-card/80 border border-border/70 p-3">
+                        <span className="font-bold text-foreground block">
+                          2. Virement Wise
+                        </span>
+                        <span className="text-muted-foreground text-2xs">
+                          Cliquez sur le lien sécurisé Wise correspondant au montant exact.
+                        </span>
+                      </div>
+                      <div className="rounded-lg bg-card/80 border border-border/70 p-3">
+                        <span className="font-bold text-foreground block">
+                          3. Photo du bordereau
+                        </span>
+                        <span className="text-muted-foreground text-2xs">
+                          Envoyez votre justificatif dans l&apos;application pour confirmation rapide.
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 text-2xs text-muted-foreground">
+                      <span className="px-2 py-0.5 rounded bg-card border border-border font-semibold text-foreground">
+                        WISE EUROPE
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-card border border-border font-semibold text-foreground">
+                        VIREMENT SEPA / INSTANTANÉ
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-card border border-border font-semibold text-foreground">
+                        SSL 256 BITS
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-card border border-border font-semibold text-emerald-700">
+                        ZÉRO DONNÉE BANCAIRE STOCKÉE
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -696,7 +715,7 @@ export default function CheckoutPage() {
                           {item.productName}
                         </div>
                         <div className="text-muted-foreground">
-                          Qté : {item.quantity} {item.size && `• Pt : ${item.size}`}
+                          Qté : {item.quantity} {item.size && `• Taille : ${item.size}`}
                         </div>
                       </div>
                       <div className="font-bold text-foreground shrink-0">
@@ -748,11 +767,11 @@ export default function CheckoutPage() {
                   className="w-full mt-6 font-bold"
                 >
                   {checkoutMutation.isPending ? (
-                    "Redirection vers Stripe en cours..."
+                    "Validation de votre commande..."
                   ) : (
                     <>
                       <Lock className="mr-2 h-4 w-4" />
-                      Payer par carte ({formatMoney(finalTotal, cart.currency)})
+                      Valider et accéder au virement Wise ({formatMoney(finalTotal, cart.currency)})
                     </>
                   )}
                 </Button>

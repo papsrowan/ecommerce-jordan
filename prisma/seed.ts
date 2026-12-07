@@ -85,56 +85,46 @@ async function main() {
     update: {
       storeName: "Destockage Pro",
       storeTagline: "Le Grand Déstockage Multimarques — Grandes Marques à Prix Cassés",
-      contactEmail: "contact@destockage-pro.fr",
+      contactEmail: "contact@destockagepro.online",
       contactPhone: "+33 1 89 71 30 00",
       currency: "EUR",
-      freeShippingThreshold: 150,
+      freeShippingThreshold: 0,
       heroTitle: "Grand Déstockage Multimarques. Des Prix Cassés Toute l'Année.",
       heroSubtitle:
-        "High-Tech, Électroménager, Mobilité & Vélos, Maison et Outillage. Arrivages massifs en direct des constructeurs et distributeurs avec paiement 100% sécurisé par carte bancaire.",
+        "High-Tech, Électroménager, Mobilité & Vélos, Maison et Outillage. Arrivages massifs avec Livraison Express Pro 48-72h gratuite et paiement par virement sécurisé Wise.",
       promoBannerText:
-        "Livraison express offerte dès 150 € d'achat — Paiement 100% sécurisé par Carte Bancaire",
+        "Livraison Express Pro 48-72h gratuite sur tous les articles — Paiement par virement sécurisé Wise",
       promoBannerActive: true,
     },
     create: {
       id: "default",
       storeName: "Destockage Pro",
       storeTagline: "Le Grand Déstockage Multimarques — Grandes Marques à Prix Cassés",
-      contactEmail: "contact@destockage-pro.fr",
+      contactEmail: "contact@destockagepro.online",
       contactPhone: "+33 1 89 71 30 00",
       currency: "EUR",
       taxRateBps: 2000,
-      freeShippingThreshold: 150,
+      freeShippingThreshold: 0,
       heroTitle: "Grand Déstockage Multimarques. Des Prix Cassés Toute l'Année.",
       heroSubtitle:
-        "High-Tech, Électroménager, Mobilité & Vélos, Maison et Outillage. Arrivages massifs en direct des constructeurs et distributeurs avec paiement 100% sécurisé par carte bancaire.",
+        "High-Tech, Électroménager, Mobilité & Vélos, Maison et Outillage. Arrivages massifs avec Livraison Express Pro 48-72h gratuite et paiement par virement sécurisé Wise.",
       promoBannerText:
-        "Livraison express offerte dès 150 € d'achat — Paiement 100% sécurisé par Carte Bancaire",
+        "Livraison Express Pro 48-72h gratuite sur tous les articles — Paiement par virement sécurisé Wise",
       promoBannerActive: true,
     },
   });
 
-  // 3. Shipping Methods (uniquement livraison vélo carton renforcé & 100% monté)
+  // 3. Shipping Methods (uniquement Livraison Express Pro 48-72h gratuite)
   const shippingMethods = [
     {
-      code: "LIVRAISON_SECURISEE",
-      name: "Livraison Vélo en Carton Renforcé",
-      description: "Livraison sécurisée sous 48-72h, vélo prémonté à 90%.",
-      price: 29,
-      freeThreshold: 500,
+      code: "LIVRAISON_EXPRESS_PRO",
+      name: "Livraison Express Pro (48-72h)",
+      description:
+        "Livraison Express Pro offerte sur tous les articles partout en Union européenne sous 48 à 72h avec suivi en temps réel.",
+      price: 0,
+      freeThreshold: 0,
       estimatedDaysMin: 2,
       estimatedDaysMax: 3,
-      isActive: true,
-    },
-    {
-      code: "LIVRAISON_PREMIUM_MONTE",
-      name: "Livraison Vélo 100% Monté & Réglé",
-      description:
-        "Livraison par transporteur spécialisé, vélo prêt à rouler, contrôlé par un technicien cycle.",
-      price: 69,
-      freeThreshold: 1500,
-      estimatedDaysMin: 3,
-      estimatedDaysMax: 5,
       isActive: true,
     },
   ];

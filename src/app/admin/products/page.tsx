@@ -5,10 +5,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import {
-  Archive,
+  CheckCircle2,
+  ExternalLink,
   Images,
+  Link2,
   Plus,
+  Ruler,
   Search,
+  Trash2,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -55,6 +60,7 @@ interface ProductItem {
   basePrice: number;
   compareAtPrice: number | null;
   currency: string;
+  paymentUrl: string | null;
   isActive: boolean;
   isFeatured: boolean;
   salesCount: number;
@@ -63,6 +69,7 @@ interface ProductItem {
   variantCount: number;
   totalStock: number;
   primaryImage: string | null;
+  sizes: string[];
   images: Array<{
     id: string;
     url: string;
@@ -95,8 +102,11 @@ export default function AdminProductsPage() {
   const [basePrice, setBasePrice] = useState(1299);
   const [compareAtPrice, setCompareAtPrice] = useState<number | "">("");
   const [categoryId, setCategoryId] = useState("");
+  const [paymentUrl, setPaymentUrl] = useState("");
+  const [sizeInput, setSizeInput] = useState("");
+  const [productSizes, setProductSizes] = useState<string[]>([]);
   const [uploadedImages, setUploadedImages] = useState<UploadedProductImage[]>([]);
-  const [variantName, setVariantName] = useState("Taille Standard");
+  const [variantName, setVariantName] = useState("Standard");
   const [variantSku, setVariantSku] = useState("");
   const [variantStock, setVariantStock] = useState(10);
 
@@ -108,6 +118,34 @@ export default function AdminProductsPage() {
   // Édition des images d'un produit existant
   const [editingImagesProduct, setEditingImagesProduct] = useState<ProductItem | null>(null);
   const [editProductImages, setEditProductImages] = useState<UploadedProductImage[]>([]);
+
+  // Édition du lien de paiement Wise d'un produit existant
+  const [editingPaymentProduct, setEditingPaymentProduct] = useState<ProductItem | null>(null);
+  const [editPaymentUrl, setEditPaymentUrl] = useState("");
+
+  // Édition des tailles optionnelles d'un produit existant
+  const [editingSizesProduct, setEditingSizesProduct] = useState<ProductItem | null>(null);
+  const [editSizesList, setEditSizesList] = useState<string[]>([]);
+  const [editSizeInput, setEditSizeInput] = useState("");
+
+  // Confirmation de suppression produit
+  const [deletingProduct, setDeletingProduct] = useState<ProductItem | null>(null);
+
+  function appendSizes(
+    raw: string,
+    current: string[],
+    setter: (next: string[]) => void,
+    clearInput: () => void,
+  ) {
+    const parts = raw
+      .split(/[,;]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (parts.length === 0) return;
+    const merged = Array.from(new Set([...current, ...parts]));
+    setter(merged);
+    clearInput();
+  }
 
   // Récupérer les catégories existantes
   const { data: catData } = useQuery<{ categories: Array<{ id: string; name: string }> }>({
@@ -140,6 +178,28 @@ export default function AdminProductsPage() {
         throw new Error("Veuillez ajouter au moins une image depuis votre appareil.");
       }
 
+      const baseSku = variantSku.trim() || `SKU-${Date.now().toString().slice(-6)}`;
+      const variantsPayload =
+        productSizes.length > 0
+          ? productSizes.map((sz, idx) => ({
+              name: `Taille ${sz}`,
+              size: sz,
+              sku: `${baseSku}-${sz.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 6) || idx + 1}`,
+              price: basePrice,
+              compareAtPrice: compareAtPrice ? Number(compareAtPrice) : null,
+              initialStock: variantStock,
+            }))
+          : [
+              {
+                name: variantName.trim() || "Standard",
+                size: null,
+                sku: baseSku,
+                price: basePrice,
+                compareAtPrice: compareAtPrice ? Number(compareAtPrice) : null,
+                initialStock: variantStock,
+              },
+            ];
+
       const payload = {
         name: name.trim(),
         subtitle: subtitle.trim() || undefined,
@@ -148,20 +208,13 @@ export default function AdminProductsPage() {
         compareAtPrice: compareAtPrice ? Number(compareAtPrice) : null,
         currency: "EUR",
         categoryId: targetCategory,
+        paymentUrl: paymentUrl.trim() || null,
         images: uploadedImages.map((img, idx) => ({
           url: img.url,
           isPrimary: img.isPrimary,
           sortOrder: idx,
         })),
-        variants: [
-          {
-            name: variantName.trim(),
-            sku: variantSku.trim() || `SKU-${Date.now().toString().slice(-6)}`,
-            price: basePrice,
-            compareAtPrice: compareAtPrice ? Number(compareAtPrice) : null,
-            initialStock: variantStock,
-          },
-        ],
+        variants: variantsPayload,
       };
 
       const res = await fetch("/api/admin/products", {
@@ -183,6 +236,9 @@ export default function AdminProductsPage() {
       setName("");
       setSubtitle("");
       setDescription("");
+      setPaymentUrl("");
+      setSizeInput("");
+      setProductSizes([]);
       setUploadedImages([]);
       setCompareAtPrice("");
       toast.success("Produit créé avec succès !");
@@ -260,18 +316,83 @@ export default function AdminProductsPage() {
     },
   });
 
+  const updatePaymentUrlMutation = useMutation({
+    mutationFn: async () => {
+      if (!editingPaymentProduct) return;
+      const res = await fetch(`/api/admin/products/${editingPaymentProduct.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          paymentUrl: editPaymentUrl.trim() || null,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(
+          json?.error?.message ?? "Erreur lors de la mise à jour du lien de paiement.",
+        );
+      }
+      return json;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-products"] });
+      setEditingPaymentProduct(null);
+      setEditPaymentUrl("");
+      toast.success("Lien de paiement Wise mis à jour !");
+    },
+    onError: (err: Error) => {
+      toast.error(err.message);
+    },
+  });
+
+  const updateSizesMutation = useMutation({
+    mutationFn: async () => {
+      if (!editingSizesProduct) return;
+      const res = await fetch(`/api/admin/products/${editingSizesProduct.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          sizes: editSizesList,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(
+          json?.error?.message ?? "Erreur lors de la mise à jour des tailles.",
+        );
+      }
+      return json;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-products"] });
+      setEditingSizesProduct(null);
+      setEditSizesList([]);
+      setEditSizeInput("");
+      toast.success("Options de taille mises à jour !");
+    },
+    onError: (err: Error) => {
+      toast.error(err.message);
+    },
+  });
+
   const deleteProductMutation = useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/admin/products/${id}`, {
         method: "DELETE",
         credentials: "include",
       });
-      if (!res.ok) throw new Error("Impossible d'archiver ce produit.");
-      return res.json();
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json?.error?.message ?? "Impossible de supprimer ce produit.");
+      }
+      return json as { deleted?: boolean; archived?: boolean; message?: string };
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["admin-products"] });
-      toast.success("Produit archivé");
+      setDeletingProduct(null);
+      toast.success(data?.message ?? "Produit supprimé.");
     },
     onError: (err: Error) => {
       toast.error(err.message);
@@ -381,6 +502,20 @@ export default function AdminProductsPage() {
                 </div>
               </div>
               <div className="space-y-1.5">
+                <Label htmlFor="pPayUrl">Lien de paiement Wise (avec montant du produit)</Label>
+                <Input
+                  id="pPayUrl"
+                  type="url"
+                  value={paymentUrl}
+                  onChange={(e) => setPaymentUrl(e.target.value)}
+                  className="mt-1"
+                />
+                <p className="text-2xs text-muted-foreground">
+                  Lien Wise spécifique à ce produit. Si laissé vide, le lien Wise principal de la boutique sera utilisé.
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
                 <Label>Images du produit *</Label>
                 <ProductImageUploader
                   images={uploadedImages}
@@ -389,9 +524,65 @@ export default function AdminProductsPage() {
                 />
               </div>
 
-              <div className="border-t border-border pt-3">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">
-                  Première variante & Stock
+              <div className="border-t border-border pt-3 space-y-3">
+                <div>
+                  <Label htmlFor="pSizes">Tailles disponibles (optionnel)</Label>
+                  <div className="mt-1 flex gap-2">
+                    <Input
+                      id="pSizes"
+                      value={sizeInput}
+                      onChange={(e) => setSizeInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          appendSizes(sizeInput, productSizes, setProductSizes, () =>
+                            setSizeInput(""),
+                          );
+                        }
+                      }}
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() =>
+                        appendSizes(sizeInput, productSizes, setProductSizes, () =>
+                          setSizeInput(""),
+                        )
+                      }
+                    >
+                      Ajouter
+                    </Button>
+                  </div>
+                  <p className="text-2xs text-muted-foreground mt-1">
+                    Optionnel : ajoutez une ou plusieurs tailles séparées par une virgule (ex. S, M, L ou 40, 41, 42). Laissez vide si le produit n&apos;a pas de taille.
+                  </p>
+                  {productSizes.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {productSizes.map((sz) => (
+                        <Badge
+                          key={sz}
+                          variant="secondary"
+                          className="gap-1 pr-1 text-xs"
+                        >
+                          {sz}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setProductSizes(productSizes.filter((s) => s !== sz))
+                            }
+                            className="rounded-full p-0.5 hover:bg-muted cursor-pointer"
+                            aria-label={`Retirer la taille ${sz}`}
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  Variante & Stock initial
                 </h4>
                 <div className="grid gap-3 sm:grid-cols-3">
                   <div>
@@ -400,6 +591,7 @@ export default function AdminProductsPage() {
                       id="vName"
                       value={variantName}
                       onChange={(e) => setVariantName(e.target.value)}
+                      disabled={productSizes.length > 0}
                       className="mt-1"
                     />
                   </div>
@@ -502,10 +694,33 @@ export default function AdminProductsPage() {
                     <TableCell>
                       <Link
                         href={`/products/${product.slug}`}
-                        className="font-semibold text-foreground hover:underline"
+                        className="font-semibold text-foreground hover:underline block"
                       >
                         {product.name}
                       </Link>
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                        {product.paymentUrl ? (
+                          <a
+                            href={product.paymentUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded bg-emerald-500/10 px-1.5 py-0.5 text-2xs font-semibold text-emerald-700 hover:underline"
+                          >
+                            <CheckCircle2 className="h-3 w-3" />
+                            Lien Wise
+                            <ExternalLink className="h-2.5 w-2.5" />
+                          </a>
+                        ) : (
+                          <span className="rounded bg-amber-500/10 px-1.5 py-0.5 text-2xs font-medium text-amber-700">
+                            Lien Wise à définir
+                          </span>
+                        )}
+                        {product.sizes && product.sizes.length > 0 && (
+                          <span className="text-2xs text-muted-foreground">
+                            Tailles : {product.sizes.join(", ")}
+                          </span>
+                        )}
+                      </div>
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground">
                       {product.category?.name ?? "—"}
@@ -555,7 +770,32 @@ export default function AdminProductsPage() {
                       )}
                     </TableCell>
                     <TableCell className="text-right">
-                      <div className="flex items-center justify-end gap-1">
+                      <div className="flex flex-wrap items-center justify-end gap-1">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setEditingPaymentProduct(product);
+                            setEditPaymentUrl(product.paymentUrl ?? "");
+                          }}
+                          className="h-8 text-xs"
+                        >
+                          <Link2 className="h-3.5 w-3.5 mr-1" />
+                          Lien paiement
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setEditingSizesProduct(product);
+                            setEditSizesList(product.sizes ?? []);
+                            setEditSizeInput("");
+                          }}
+                          className="h-8 text-xs"
+                        >
+                          <Ruler className="h-3.5 w-3.5 mr-1" />
+                          Tailles
+                        </Button>
                         <Button
                           variant="outline"
                           size="sm"
@@ -575,18 +815,16 @@ export default function AdminProductsPage() {
                           <Images className="h-3.5 w-3.5 mr-1" />
                           Images
                         </Button>
-                        {product.isActive && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => deleteProductMutation.mutate(product.id)}
-                            disabled={deleteProductMutation.isPending}
-                            className="h-8 text-xs text-destructive hover:text-destructive"
-                          >
-                            <Archive className="h-3.5 w-3.5 mr-1" />
-                            Archiver
-                          </Button>
-                        )}
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setDeletingProduct(product)}
+                          disabled={deleteProductMutation.isPending}
+                          className="h-8 text-xs text-destructive hover:text-destructive"
+                        >
+                          <Trash2 className="h-3.5 w-3.5 mr-1" />
+                          Supprimer
+                        </Button>
                       </div>
                     </TableCell>
                   </TableRow>
@@ -727,6 +965,213 @@ export default function AdminProductsPage() {
               {updateImagesMutation.isPending
                 ? "Enregistrement..."
                 : "Enregistrer les images"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Dialogue de modification du lien de paiement Wise */}
+      <Dialog
+        open={!!editingPaymentProduct}
+        onOpenChange={(open) => {
+          if (!open) {
+            setEditingPaymentProduct(null);
+            setEditPaymentUrl("");
+          }
+        }}
+      >
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Lien de paiement Wise</DialogTitle>
+            <DialogDescription>
+              {editingPaymentProduct?.name} —{" "}
+              {editingPaymentProduct
+                ? formatMoney(
+                    editingPaymentProduct.basePrice,
+                    editingPaymentProduct.currency,
+                  )
+                : ""}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3 py-2">
+            <div>
+              <Label htmlFor="editPaymentUrl">URL du lien de paiement Wise</Label>
+              <Input
+                id="editPaymentUrl"
+                type="url"
+                value={editPaymentUrl}
+                onChange={(e) => setEditPaymentUrl(e.target.value)}
+                className="mt-1"
+              />
+              <p className="text-2xs text-muted-foreground mt-1">
+                Ce lien sera proposé au client lors du règlement par virement pour ce produit.
+              </p>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setEditingPaymentProduct(null);
+                setEditPaymentUrl("");
+              }}
+            >
+              Annuler
+            </Button>
+            <Button
+              onClick={() => updatePaymentUrlMutation.mutate()}
+              disabled={updatePaymentUrlMutation.isPending}
+            >
+              {updatePaymentUrlMutation.isPending
+                ? "Enregistrement..."
+                : "Enregistrer le lien"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Dialogue de modification des tailles optionnelles */}
+      <Dialog
+        open={!!editingSizesProduct}
+        onOpenChange={(open) => {
+          if (!open) {
+            setEditingSizesProduct(null);
+            setEditSizesList([]);
+            setEditSizeInput("");
+          }
+        }}
+      >
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Options de taille (optionnel)</DialogTitle>
+            <DialogDescription>
+              {editingSizesProduct?.name}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3 py-2">
+            <div>
+              <Label htmlFor="editSizeInput">Ajouter une ou plusieurs tailles</Label>
+              <div className="mt-1 flex gap-2">
+                <Input
+                  id="editSizeInput"
+                  value={editSizeInput}
+                  onChange={(e) => setEditSizeInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      appendSizes(
+                        editSizeInput,
+                        editSizesList,
+                        setEditSizesList,
+                        () => setEditSizeInput(""),
+                      );
+                    }
+                  }}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() =>
+                    appendSizes(
+                      editSizeInput,
+                      editSizesList,
+                      setEditSizesList,
+                      () => setEditSizeInput(""),
+                    )
+                  }
+                >
+                  Ajouter
+                </Button>
+              </div>
+              <p className="text-2xs text-muted-foreground mt-1">
+                Séparez plusieurs tailles par une virgule. Retirez toutes les tailles pour rendre le produit sans choix de taille.
+              </p>
+            </div>
+
+            {editSizesList.length > 0 ? (
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {editSizesList.map((sz) => (
+                  <Badge key={sz} variant="secondary" className="gap-1 pr-1 text-xs">
+                    {sz}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setEditSizesList(editSizesList.filter((s) => s !== sz))
+                      }
+                      className="rounded-full p-0.5 hover:bg-muted cursor-pointer"
+                      aria-label={`Retirer la taille ${sz}`}
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </Badge>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                Aucune taille configurée (produit en taille unique / sans taille).
+              </p>
+            )}
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setEditingSizesProduct(null);
+                setEditSizesList([]);
+                setEditSizeInput("");
+              }}
+            >
+              Annuler
+            </Button>
+            <Button
+              onClick={() => updateSizesMutation.mutate()}
+              disabled={updateSizesMutation.isPending}
+            >
+              {updateSizesMutation.isPending
+                ? "Enregistrement..."
+                : "Enregistrer les tailles"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Dialogue de confirmation de suppression produit */}
+      <Dialog
+        open={!!deletingProduct}
+        onOpenChange={(open) => !open && setDeletingProduct(null)}
+      >
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Supprimer ce produit ?</DialogTitle>
+            <DialogDescription>
+              Vous êtes sur le point de supprimer{" "}
+              <span className="font-semibold text-foreground">
+                {deletingProduct?.name}
+              </span>
+              . Si ce produit n&apos;est associé à aucune commande, il sera supprimé définitivement ; sinon il sera archivé pour préserver l&apos;historique des commandes.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setDeletingProduct(null)}
+            >
+              Annuler
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() =>
+                deletingProduct && deleteProductMutation.mutate(deletingProduct.id)
+              }
+              disabled={deleteProductMutation.isPending}
+            >
+              {deleteProductMutation.isPending
+                ? "Suppression..."
+                : "Confirmer la suppression"}
             </Button>
           </DialogFooter>
         </DialogContent>

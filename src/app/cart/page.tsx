@@ -160,7 +160,7 @@ export default function CartPage() {
                         </h3>
                         <p className="text-xs text-muted-foreground mt-0.5">
                           {item.variantName}
-                          {item.size && ` • Pointure : ${item.size}`}
+                          {item.size && ` • Taille : ${item.size}`}
                           {item.color && ` • Coloris : ${item.color}`}
                         </p>
                         <div className="mt-1 font-medium text-sm text-foreground">
@@ -253,9 +253,9 @@ export default function CartPage() {
                     </div>
 
                     <div className="flex justify-between text-muted-foreground">
-                      <span>Frais de livraison</span>
-                      <span className="text-xs text-muted-foreground">
-                        Calculés à l&apos;étape suivante
+                      <span>Livraison Express Pro (48-72h)</span>
+                      <span className="text-xs font-semibold text-emerald-600">
+                        Gratuit
                       </span>
                     </div>
 

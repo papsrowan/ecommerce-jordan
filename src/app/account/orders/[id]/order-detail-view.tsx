@@ -7,6 +7,8 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import {
   ArrowLeft,
+  ExternalLink,
+  Landmark,
   MapPin,
   RotateCcw,
   Truck,
@@ -28,8 +30,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PaymentReceiptUploader } from "@/components/checkout/payment-receipt-uploader";
+import { DEFAULT_WISE_PAYMENT_URL } from "@/lib/constants/payment";
 import { formatMoney } from "@/lib/utils";
-import { RetryPaymentButton } from "@/app/checkout/status/[orderNumber]/retry-payment-button";
 
 interface OrderDetailResponse {
   order: {
@@ -61,12 +64,19 @@ interface OrderDetailResponse {
       unitPrice: number;
       quantity: number;
       lineTotal: number;
+      variant?: {
+        product?: {
+          paymentUrl?: string | null;
+        };
+      };
     }>;
     payments: Array<{
       id: string;
       provider: string;
       status: string;
       amount: number;
+      receiptUrl?: string | null;
+      receiptUploadedAt?: string | null;
     }>;
     shipment: {
       id: string;
@@ -210,11 +220,16 @@ export function OrderDetailView() {
         <div className="flex flex-wrap items-center gap-2">
           {order.status === "PENDING_PAYMENT" &&
             order.paymentStatus !== "SUCCEEDED" && (
-              <RetryPaymentButton
-                orderId={order.id}
-                amountLabel={formatMoney(order.totalAmount, order.currency)}
+              <Button
+                asChild
                 size="sm"
-              />
+                className="bg-emerald-600 hover:bg-emerald-700 text-white"
+              >
+                <Link href={`/checkout/status/${order.orderNumber}`}>
+                  <Landmark className="mr-1.5 h-3.5 w-3.5" />
+                  Finaliser le virement Wise
+                </Link>
+              </Button>
             )}
 
           {isCancellable && (
@@ -265,6 +280,62 @@ export function OrderDetailView() {
           )}
         </div>
       </div>
+
+      {/* Règlement Wise & Bordereau de paiement */}
+      {!isCancelled &&
+        (order.status === "PENDING_PAYMENT" ||
+          Boolean(order.payments[0]?.receiptUrl)) && (
+          <Card className="border-emerald-600/30">
+            <CardContent className="p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <Landmark className="h-5 w-5 text-emerald-600" />
+                  <div>
+                    <h2 className="text-sm font-bold text-foreground">
+                      Paiement par virement sécurisé (Wise) & Bordereau
+                    </h2>
+                    <p className="text-xs text-muted-foreground">
+                      {order.paymentStatus === "SUCCEEDED"
+                        ? "Votre paiement a été validé par notre équipe."
+                        : "Effectuez votre virement via le lien officiel Wise puis envoyez la photo du bordereau."}
+                    </p>
+                  </div>
+                </div>
+                {order.paymentStatus !== "SUCCEEDED" && (
+                  <Button
+                    asChild
+                    size="sm"
+                    className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                  >
+                    <a
+                      href={
+                        order.items[0]?.variant?.product?.paymentUrl?.trim() ||
+                        DEFAULT_WISE_PAYMENT_URL
+                      }
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Payer via Wise ({formatMoney(order.totalAmount, order.currency)})
+                      <ExternalLink className="ml-1.5 h-3.5 w-3.5" />
+                    </a>
+                  </Button>
+                )}
+              </div>
+
+              <PaymentReceiptUploader
+                orderId={order.id}
+                initialReceiptUrl={order.payments[0]?.receiptUrl ?? null}
+                initialUploadedAt={order.payments[0]?.receiptUploadedAt ?? null}
+                disabled={order.paymentStatus === "SUCCEEDED"}
+                onUploaded={() => {
+                  void queryClient.invalidateQueries({
+                    queryKey: ["order", id],
+                  });
+                }}
+              />
+            </CardContent>
+          </Card>
+        )}
 
       {/* Suivi des étapes (Timeline) */}
       {!isCancelled && (

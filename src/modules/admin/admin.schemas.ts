@@ -13,6 +13,15 @@ const productImageUrlSchema = z
     "Format d'image invalide",
   );
 
+const paymentUrlSchema = z
+  .union([
+    z.string().trim().url("Lien de paiement invalide (ex: https://wise.com/...)"),
+    z.literal(""),
+    z.null(),
+  ])
+  .transform((val) => (val === "" ? null : val))
+  .optional();
+
 export const createProductSchema = z.object({
   name: z.string().trim().min(2, "Nom requis").max(200),
   subtitle: z.string().trim().max(200).optional(),
@@ -22,6 +31,7 @@ export const createProductSchema = z.object({
   currency: z.string().default("EUR"),
   categoryId: z.string().min(1, "Catégorie requise"),
   brandId: z.string().optional().nullable(),
+  paymentUrl: paymentUrlSchema,
   isFeatured: z.boolean().default(false),
   isActive: z.boolean().default(true),
   images: z
@@ -51,7 +61,9 @@ export const createProductSchema = z.object({
     .min(1, "Au moins une variante requise"),
 });
 
-export const updateProductSchema = createProductSchema.partial();
+export const updateProductSchema = createProductSchema.partial().extend({
+  sizes: z.array(z.string().trim().min(1).max(40)).optional(),
+});
 
 export const createCategorySchema = z.object({
   name: z.string().trim().min(2, "Nom de catégorie requis").max(100),

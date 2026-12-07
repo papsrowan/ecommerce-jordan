@@ -137,8 +137,8 @@ export async function createOrder(userId: string, input: CheckoutInput) {
           currency: totals.currency,
           subtotalAmount: totals.subtotal,
           discountAmount: totals.discountAmount,
-          shippingAmount: totals.shippingEstimate,
-          totalAmount: totals.total,
+          shippingAmount: 0,
+          totalAmount: Math.max(0, totals.subtotal - totals.discountAmount),
           couponId: coupon?.id ?? null,
           couponCode: coupon?.code ?? null,
           shippingAddressSnapshot,
@@ -178,7 +178,7 @@ export async function createOrder(userId: string, input: CheckoutInput) {
           orderId: newOrder.id,
           provider: input.paymentProvider as PaymentProvider,
           status: PaymentStatus.PENDING,
-          amount: totals.total,
+          amount: Math.max(0, totals.subtotal - totals.discountAmount),
           currency: totals.currency,
           idempotencyKey: randomUUID(),
         },
@@ -255,7 +255,17 @@ export async function getUserOrders(userId: string, page = 1, limit = 10) {
             },
           },
         },
-        payments: { select: { status: true, provider: true }, take: 1 },
+        payments: {
+          select: {
+            id: true,
+            status: true,
+            provider: true,
+            receiptUrl: true,
+            receiptUploadedAt: true,
+          },
+          orderBy: { createdAt: "desc" },
+          take: 1,
+        },
         shipment: { select: { status: true, trackingNumber: true } },
       },
       orderBy: { createdAt: "desc" },
@@ -393,10 +403,39 @@ export async function updateOrderStatus(
   const newStatus = input.status as OrderStatus;
 
   await prisma.$transaction(async (tx) => {
+    const isPaymentConfirmation =
+      newStatus === OrderStatus.CONFIRMED &&
+      order.paymentStatus !== PaymentStatus.SUCCEEDED;
+
     await tx.order.update({
       where: { id: orderId },
-      data: { status: newStatus },
+      data: {
+        status: newStatus,
+        ...(isPaymentConfirmation
+          ? { paymentStatus: PaymentStatus.SUCCEEDED }
+          : {}),
+      },
     });
+
+    if (isPaymentConfirmation) {
+      await tx.payment.updateMany({
+        where: { orderId },
+        data: {
+          status: PaymentStatus.SUCCEEDED,
+          verifiedAt: new Date(),
+        },
+      });
+
+      await tx.notification.create({
+        data: {
+          userId: order.userId,
+          type: NotificationType.PAYMENT,
+          title: "Paiement vérifié et commande confirmée",
+          message: `Votre virement pour la commande ${order.orderNumber} a été validé. Préparation en cours pour une Livraison Express Pro 48-72h.`,
+          linkUrl: `/account/orders/${orderId}`,
+        },
+      });
+    }
 
     await tx.orderStatusHistory.create({
       data: {
@@ -499,7 +538,17 @@ export async function adminListOrders(
             },
           },
         },
-        payments: { select: { status: true, provider: true }, take: 1 },
+        payments: {
+          select: {
+            id: true,
+            status: true,
+            provider: true,
+            receiptUrl: true,
+            receiptUploadedAt: true,
+          },
+          orderBy: { createdAt: "desc" },
+          take: 1,
+        },
         shipment: {
           select: {
             status: true,

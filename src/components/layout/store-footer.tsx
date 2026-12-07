@@ -11,8 +11,8 @@ export function StoreFooter() {
               <span>DESTOCKAGE</span><span className="text-primary font-black">PRO</span>
             </span>
             <p className="mt-3 text-sm text-muted-foreground">
-              Le spécialiste du déstockage multimarques et commerce général. Grandes marques
-              neuves à prix cassés toute l&apos;année. Paiement 100% sécurisé par carte bancaire.
+              Le spécialiste du déstockage multimarques et commerce général en Europe. Grandes marques
+              neuves à prix cassés toute l&apos;année, Livraison Express Pro 48-72h gratuite.
             </p>
           </div>
           <div>
@@ -94,10 +94,10 @@ export function StoreFooter() {
             </ul>
           </div>
           <div>
-            <h3 className="text-sm font-semibold">Paiements & Sécurité</h3>
+            <h3 className="text-sm font-semibold">Paiements & Livraison</h3>
             <p className="mt-3 text-sm text-muted-foreground">
-              Paiements 100% sécurisés par Carte Bancaire (Visa, Mastercard, CB, American Express).
-              Transactions cryptées avec protocole 3D Secure et SSL 256 bits.
+              Règlement sécurisé par virement bancaire via Wise avec confirmation par bordereau.
+              Livraison Express Pro 48-72h gratuite sur tous les articles en Union européenne.
             </p>
           </div>
         </div>

@@ -202,12 +202,13 @@ export async function adminListProducts(page = 1, limit = 20, q?: string) {
         basePrice: p.basePrice,
         compareAtPrice: p.compareAtPrice,
         currency: p.currency,
+        paymentUrl: p.paymentUrl,
         isActive: p.isActive,
         isFeatured: p.isFeatured,
         salesCount: p.salesCount,
         category: p.category,
         brand: p.brand,
-        variantCount: p.variants.length,
+        variantCount: p.variants.filter((v) => v.isActive).length,
         totalStock,
         primaryImage: p.images.find((i) => i.isPrimary)?.url ?? p.images[0]?.url ?? null,
         images: p.images.map((i) => ({
@@ -217,6 +218,9 @@ export async function adminListProducts(page = 1, limit = 20, q?: string) {
           isPrimary: i.isPrimary,
           sortOrder: i.sortOrder,
         })),
+        sizes: p.variants
+          .filter((v) => v.isActive && v.size)
+          .map((v) => v.size as string),
       };
     }),
     pagination: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) },
@@ -244,6 +248,7 @@ export async function adminCreateProduct(input: CreateProductInput) {
         currency: input.currency,
         categoryId: input.categoryId,
         brandId: input.brandId ?? null,
+        paymentUrl: input.paymentUrl ?? null,
         isFeatured: input.isFeatured,
         isActive: input.isActive,
         images: {
@@ -304,7 +309,17 @@ export async function adminCreateProduct(input: CreateProductInput) {
 }
 
 export async function adminUpdateProduct(id: string, input: UpdateProductInput) {
-  const product = await prisma.product.findUnique({ where: { id } });
+  const product = await prisma.product.findUnique({
+    where: { id },
+    include: {
+      variants: {
+        include: {
+          inventory: true,
+          _count: { select: { orderItems: true } },
+        },
+      },
+    },
+  });
   if (!product) throw AppError.notFound("Produit introuvable.");
 
   return prisma.$transaction(async (tx) => {
@@ -321,6 +336,124 @@ export async function adminUpdateProduct(id: string, input: UpdateProductInput) 
       });
     }
 
+    if (input.sizes !== undefined) {
+      const normalizedSizes = Array.from(
+        new Set(input.sizes.map((s) => s.trim()).filter(Boolean)),
+      );
+      const effectivePrice = input.basePrice ?? product.basePrice;
+      const effectiveCompare =
+        input.compareAtPrice !== undefined
+          ? input.compareAtPrice
+          : product.compareAtPrice;
+      const defaultStock =
+        product.variants.find((v) => v.isActive)?.inventory?.quantity ?? 10;
+
+      if (normalizedSizes.length === 0) {
+        // Aucune taille sélectionnée : garder/créer une variante standard sans taille
+        let standardVariant = product.variants.find((v) => !v.size);
+        if (standardVariant) {
+          await tx.productVariant.update({
+            where: { id: standardVariant.id },
+            data: { isActive: true, name: "Standard" },
+          });
+        } else {
+          standardVariant = await tx.productVariant.create({
+            data: {
+              productId: id,
+              name: "Standard",
+              sku: `SKU-${Date.now().toString().slice(-6)}-STD`,
+              size: null,
+              price: effectivePrice,
+              compareAtPrice: effectiveCompare ?? null,
+              isActive: true,
+            },
+            include: {
+              inventory: true,
+              _count: { select: { orderItems: true } },
+            },
+          });
+          await tx.inventory.create({
+            data: {
+              variantId: standardVariant.id,
+              quantity: Math.max(1, defaultStock),
+              reserved: 0,
+              lowStockThreshold: 5,
+            },
+          });
+        }
+
+        for (const v of product.variants) {
+          if (v.id === standardVariant.id) continue;
+          if (v._count.orderItems === 0) {
+            await tx.productVariant.delete({ where: { id: v.id } });
+          } else {
+            await tx.productVariant.update({
+              where: { id: v.id },
+              data: { isActive: false },
+            });
+          }
+        }
+      } else {
+        const wantedSet = new Set(
+          normalizedSizes.map((s) => s.toLowerCase()),
+        );
+
+        for (const sizeValue of normalizedSizes) {
+          const existing = product.variants.find(
+            (v) => v.size?.toLowerCase() === sizeValue.toLowerCase(),
+          );
+          if (existing) {
+            await tx.productVariant.update({
+              where: { id: existing.id },
+              data: {
+                isActive: true,
+                size: sizeValue,
+                name: `Taille ${sizeValue}`,
+              },
+            });
+          } else {
+            const skuSuffix = sizeValue
+              .replace(/[^a-zA-Z0-9]/g, "")
+              .toUpperCase()
+              .slice(0, 8);
+            const createdVariant = await tx.productVariant.create({
+              data: {
+                productId: id,
+                name: `Taille ${sizeValue}`,
+                sku: `SKU-${Date.now().toString().slice(-5)}-${skuSuffix || "SZ"}-${Math.floor(Math.random() * 90 + 10)}`,
+                size: sizeValue,
+                price: effectivePrice,
+                compareAtPrice: effectiveCompare ?? null,
+                isActive: true,
+              },
+            });
+            await tx.inventory.create({
+              data: {
+                variantId: createdVariant.id,
+                quantity: Math.max(1, defaultStock),
+                reserved: 0,
+                lowStockThreshold: 5,
+              },
+            });
+          }
+        }
+
+        for (const v of product.variants) {
+          const isWanted = v.size && wantedSet.has(v.size.toLowerCase());
+          if (!isWanted) {
+            if (v._count.orderItems === 0) {
+              await tx.productVariant.delete({ where: { id: v.id } });
+            } else {
+              await tx.productVariant.update({
+                where: { id: v.id },
+                data: { isActive: false },
+              });
+            }
+          }
+        }
+      }
+    }
+
     return tx.product.update({
       where: { id },
       data: {
@@ -331,11 +464,13 @@ export async function adminUpdateProduct(id: string, input: UpdateProductInput) 
         compareAtPrice: input.compareAtPrice,
         categoryId: input.categoryId,
         brandId: input.brandId,
+        paymentUrl: input.paymentUrl,
         isFeatured: input.isFeatured,
         isActive: input.isActive,
       },
       include: {
         images: { orderBy: { sortOrder: "asc" } },
+        variants: { where: { isActive: true } },
       },
     });
   });
@@ -345,11 +480,21 @@ export async function adminDeleteProduct(id: string) {
   const product = await prisma.product.findUnique({ where: { id } });
   if (!product) throw AppError.notFound("Produit introuvable.");
 
-  // Soft delete pour préserver l'historique des commandes
-  return prisma.product.update({
+  const orderItemsCount = await prisma.orderItem.count({
+    where: { variant: { productId: id } },
+  });
+
+  if (orderItemsCount === 0) {
+    await prisma.product.delete({ where: { id } });
+    return { ...product, isActive: false, deleted: true, archived: false };
+  }
+
+  // Produit présent dans l'historique des commandes : archivage sécurisé
+  const archived = await prisma.product.update({
     where: { id },
     data: { isActive: false },
   });
+  return { ...archived, deleted: false, archived: true };
 }
 
 // ─── Gestion de l'Inventaire & Mouvements ────────────────────────────────────
@@ -415,12 +560,21 @@ export async function adminCreateCategory(input: CreateCategoryInput) {
 }
 
 export async function adminDeleteCategory(id: string) {
+  const category = await prisma.category.findUnique({ where: { id } });
+  if (!category) throw AppError.notFound("Catégorie introuvable.");
+
   const count = await prisma.product.count({ where: { categoryId: id } });
   if (count > 0) {
     throw AppError.conflict(
-      "Impossible de supprimer cette catégorie car elle contient des produits.",
+      `Impossible de supprimer cette catégorie car elle contient encore ${count} produit(s). Supprimez ou déplacez ces produits au préalable.`,
     );
   }
+
+  await prisma.category.updateMany({
+    where: { parentId: id },
+    data: { parentId: null },
+  });
+
   return prisma.category.delete({ where: { id } });
 }
 

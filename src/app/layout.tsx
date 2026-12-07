@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     template: "%s | Destockage Pro",
   },
   description:
-    "Grand déstockage multimarques et commerce général : High-Tech, Électroménager, Mobilité, Maison, Bricolage et Mode. Produits neufs garantis et paiement sécurisé par carte.",
+    "Grand déstockage multimarques et commerce général en Union européenne : High-Tech, Électroménager, Mobilité, Maison, Bricolage et Mode. Livraison Express Pro 48-72h gratuite et paiement sécurisé par virement Wise.",
 };
 
 export default function RootLayout({

@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Destockage Pro — Grandes Marques à Prix Cassés toute l'année",
   description:
-    "Le grand magasin du déstockage en ligne. Multimédia, Électroménager, Mobilité, Maison, Outillage et Mode. Des remises massives sur des produits neufs garantis. Paiement sécurisé par carte.",
+    "Le grand magasin du déstockage en ligne. Multimédia, Électroménager, Mobilité, Maison, Outillage et Mode. Livraison Express Pro 48-72h gratuite et paiement sécurisé par virement Wise.",
 };
 
 export default async function HomePage() {
@@ -26,7 +26,7 @@ export default async function HomePage() {
     "Grand Déstockage Multimarques. Des Prix Cassés Toute l'Année.";
   const heroSubtitle =
     settings?.heroSubtitle ??
-    "Découvrez nos arrivages réguliers en direct des constructeurs et grossistes. High-Tech, Électroménager, Mobilité, Maison et Outillage à prix imbattables avec paiement sécurisé par carte bancaire.";
+    "Découvrez nos arrivages réguliers en direct des constructeurs et grossistes. High-Tech, Électroménager, Mobilité, Maison et Outillage à prix imbattables avec livraison Express Pro 48-72h gratuite et paiement par virement sécurisé Wise.";
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -148,10 +148,10 @@ export default async function HomePage() {
               <Truck className="mt-0.5 h-6 w-6 shrink-0 text-foreground" />
               <div>
                 <h3 className="text-sm font-semibold text-foreground">
-                  Livraison Rapide 24-48h
+                  Livraison Express Pro 48-72h Gratuite
                 </h3>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Expédition express soignée avec numéro de suivi en direct.
+                  Expédition Express Pro offerte sur tous les articles avec suivi en direct.
                 </p>
               </div>
             </div>
@@ -159,10 +159,10 @@ export default async function HomePage() {
               <Sparkles className="mt-0.5 h-6 w-6 shrink-0 text-foreground" />
               <div>
                 <h3 className="text-sm font-semibold text-foreground">
-                  Paiement 100% Sécurisé
+                  Virement Sécurisé (Wise)
                 </h3>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Cartes bancaires acceptées avec 3D Secure et SSL 256 bits.
+                  Règlement protégé via lien officiel Wise avec confirmation par bordereau.
                 </p>
               </div>
             </div>

@@ -1,9 +1,18 @@
 import { describe, expect, it } from "vitest";
+import { DEFAULT_WISE_PAYMENT_URL } from "@/lib/constants/payment";
+import {
+  ALLOWED_SHIPPING_METHOD_CODES,
+  EXPRESS_PRO_SHIPPING_METHOD,
+  isAllowedShippingMethodCode,
+} from "@/lib/constants/shipping";
 import {
   detectImageFormat,
   isSafeUploadFilename,
 } from "@/lib/uploads/storage";
-import { createProductSchema } from "@/modules/admin/admin.schemas";
+import {
+  createProductSchema,
+  updateProductSchema,
+} from "@/modules/admin/admin.schemas";
 
 describe("uploads storage validation", () => {
   it("detects valid JPEG, PNG, WebP, GIF, and AVIF magic bytes", () => {
@@ -92,5 +101,38 @@ describe("uploads storage validation", () => {
       variants: [{ name: "Taille M", sku: "VR-CARB-M", price: 1499, initialStock: 5 }],
     });
     expect(invalid.success).toBe(false);
+  });
+
+  it("validates product Wise paymentUrl and optional sizes", () => {
+    const valid = updateProductSchema.safeParse({
+      paymentUrl: DEFAULT_WISE_PAYMENT_URL,
+      sizes: ["S", "M", "L"],
+    });
+    expect(valid.success).toBe(true);
+    if (valid.success) {
+      expect(valid.data.paymentUrl).toBe(
+        "https://wise.com/pay/r/PbKenV6SHPFfOBI",
+      );
+      expect(valid.data.sizes).toEqual(["S", "M", "L"]);
+    }
+
+    const emptyUrl = updateProductSchema.safeParse({ paymentUrl: "" });
+    expect(emptyUrl.success).toBe(true);
+    if (emptyUrl.success) {
+      expect(emptyUrl.data.paymentUrl).toBeNull();
+    }
+
+    const badUrl = updateProductSchema.safeParse({
+      paymentUrl: "not-a-valid-url",
+    });
+    expect(badUrl.success).toBe(false);
+  });
+
+  it("enforces free Livraison Express Pro (48-72h) as the only shipping method", () => {
+    expect(ALLOWED_SHIPPING_METHOD_CODES).toEqual(["LIVRAISON_EXPRESS_PRO"]);
+    expect(EXPRESS_PRO_SHIPPING_METHOD.price).toBe(0);
+    expect(EXPRESS_PRO_SHIPPING_METHOD.name).toContain("Express Pro");
+    expect(isAllowedShippingMethodCode("LIVRAISON_EXPRESS_PRO")).toBe(true);
+    expect(isAllowedShippingMethodCode("LIVRAISON_SECURISEE")).toBe(false);
   });
 });

@@ -190,6 +190,8 @@ export function ProductDetailView({
   const displayCompareAt =
     activeVariant?.compareAtPrice ?? product.compareAtPrice;
   const availableStock = activeVariant?.availableStock ?? 0;
+  const hasSizes = product.variants.some((v) => Boolean(v.size));
+  const showVariantSelector = hasSizes || product.variants.length > 1;
 
   return (
     <div className="space-y-16">
@@ -310,10 +312,16 @@ export function ProductDetailView({
 
           <Separator />
 
-          {/* Variant Selector */}
+          {/* Variant / Optional Size Selector */}
           <div className="space-y-3">
             <div className="flex items-center justify-between text-sm">
-              <span className="font-medium">Variante / Taille</span>
+              <span className="font-medium">
+                {showVariantSelector
+                  ? hasSizes
+                    ? "Choisir une taille"
+                    : "Variante"
+                  : "Disponibilité"}
+              </span>
               {availableStock > 0 ? (
                 <Badge variant="success">
                   En stock ({availableStock} disponible
@@ -324,44 +332,48 @@ export function ProductDetailView({
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {product.variants.map((variant) => {
-                const selected = variant.id === activeVariant?.id;
-                const disabled = variant.availableStock <= 0;
-                return (
-                  <button
-                    key={variant.id}
-                    type="button"
-                    disabled={disabled}
-                    onClick={() => {
-                      setSelectedVariantId(variant.id);
-                      setQuantity(1);
-                    }}
-                    className={cn(
-                      "flex flex-col items-start rounded-lg border px-3 py-2 text-left text-xs transition cursor-pointer",
-                      selected
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border bg-card hover:bg-secondary",
-                      disabled && "cursor-not-allowed opacity-40",
-                    )}
-                  >
-                    <span className="font-semibold">
-                      {variant.size ?? variant.name}
-                    </span>
-                    <span
+            {showVariantSelector && (
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {product.variants.map((variant) => {
+                  const selected = variant.id === activeVariant?.id;
+                  const disabled = variant.availableStock <= 0;
+                  return (
+                    <button
+                      key={variant.id}
+                      type="button"
+                      disabled={disabled}
+                      onClick={() => {
+                        setSelectedVariantId(variant.id);
+                        setQuantity(1);
+                      }}
                       className={cn(
-                        "truncate text-[11px]",
+                        "flex flex-col items-start rounded-lg border px-3 py-2 text-left text-xs transition cursor-pointer",
                         selected
-                          ? "text-primary-foreground/80"
-                          : "text-muted-foreground",
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border bg-card hover:bg-secondary",
+                        disabled && "cursor-not-allowed opacity-40",
                       )}
                     >
-                      {variant.color ?? variant.model ?? variant.name}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+                      <span className="font-semibold">
+                        {variant.size ?? variant.name}
+                      </span>
+                      {(variant.color || variant.model) && (
+                        <span
+                          className={cn(
+                            "truncate text-[11px]",
+                            selected
+                              ? "text-primary-foreground/80"
+                              : "text-muted-foreground",
+                          )}
+                        >
+                          {variant.color ?? variant.model}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* Quantity + CTA */}
@@ -421,12 +433,12 @@ export function ProductDetailView({
 
           <div className="grid gap-3 rounded-xl border border-border bg-card p-4 text-xs text-muted-foreground sm:grid-cols-2">
             <div className="flex items-center gap-2.5">
-              <Truck className="h-4 w-4 text-foreground" />
-              <span>Livraison rapide & suivi en temps réel</span>
+              <Truck className="h-4 w-4 text-emerald-600" />
+              <span>Livraison Express Pro 48-72h gratuite</span>
             </div>
             <div className="flex items-center gap-2.5">
-              <ShieldCheck className="h-4 w-4 text-foreground" />
-              <span>Authenticité vérifiée & paiement sécurisé</span>
+              <ShieldCheck className="h-4 w-4 text-emerald-600" />
+              <span>Authenticité vérifiée & virement sécurisé Wise</span>
             </div>
           </div>
         </div>
