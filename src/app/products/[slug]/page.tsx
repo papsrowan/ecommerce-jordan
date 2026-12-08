@@ -3,11 +3,10 @@ import type { Metadata } from "next";
 import { StoreHeader } from "@/components/layout/store-header";
 import { StoreFooter } from "@/components/layout/store-footer";
 import { ProductDetailView } from "@/components/storefront/product-detail-view";
-import {
-  getProductBySlug,
-  listCatalogProducts,
-} from "@/modules/catalog/catalog.service";
+import { getProductBySlug } from "@/modules/catalog/catalog.service";
 import { AppError } from "@/lib/errors/app-error";
+
+export const dynamic = "force-dynamic";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -29,20 +28,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   } catch {
     return { title: "Produit introuvable — Destockage Pro" };
-  }
-}
-
-export async function generateStaticParams() {
-  try {
-    const { items } = await listCatalogProducts({
-      page: 1,
-      limit: 48,
-      sort: "popular",
-      inStock: false,
-    });
-    return items.map((p) => ({ slug: p.slug }));
-  } catch {
-    return [];
   }
 }
 

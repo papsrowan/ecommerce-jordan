@@ -191,7 +191,8 @@ export async function adminListProducts(page = 1, limit = 20, q?: string) {
 
   return {
     products: products.map((p) => {
-      const totalStock = p.variants.reduce(
+      const activeVariants = p.variants.filter((v) => v.isActive);
+      const totalStock = activeVariants.reduce(
         (sum, v) => sum + (v.inventory?.quantity ?? 0),
         0,
       );
@@ -208,7 +209,7 @@ export async function adminListProducts(page = 1, limit = 20, q?: string) {
         salesCount: p.salesCount,
         category: p.category,
         brand: p.brand,
-        variantCount: p.variants.filter((v) => v.isActive).length,
+        variantCount: activeVariants.length,
         totalStock,
         primaryImage: p.images.find((i) => i.isPrimary)?.url ?? p.images[0]?.url ?? null,
         images: p.images.map((i) => ({
@@ -218,9 +219,17 @@ export async function adminListProducts(page = 1, limit = 20, q?: string) {
           isPrimary: i.isPrimary,
           sortOrder: i.sortOrder,
         })),
-        sizes: p.variants
-          .filter((v) => v.isActive && v.size)
+        sizes: activeVariants
+          .filter((v) => Boolean(v.size))
           .map((v) => v.size as string),
+        variants: activeVariants.map((v) => ({
+          id: v.id,
+          name: v.name,
+          size: v.size,
+          sku: v.sku,
+          quantity: v.inventory?.quantity ?? 0,
+          reserved: v.inventory?.reserved ?? 0,
+        })),
       };
     }),
     pagination: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) },
@@ -452,6 +461,74 @@ export async function adminUpdateProduct(id: string, input: UpdateProductInput) 
           }
         }
       }
+    }
+
+    if (input.variantStocks && input.variantStocks.length > 0) {
+      for (const stockEntry of input.variantStocks) {
+        const variant = product.variants.find(
+          (v) => v.id === stockEntry.variantId,
+        );
+        if (!variant) continue;
+
+        const reserved = variant.inventory?.reserved ?? 0;
+        if (stockEntry.quantity < reserved) {
+          throw AppError.conflict(
+            `Le stock de "${variant.size ?? variant.name}" ne peut pas être inférieur aux ${reserved} unité(s) déjà réservée(s) pour des commandes.`,
+          );
+        }
+
+        if (variant.inventory) {
+          const delta = stockEntry.quantity - variant.inventory.quantity;
+          await tx.inventory.update({
+            where: { id: variant.inventory.id },
+            data: { quantity: stockEntry.quantity },
+          });
+          if (delta !== 0) {
+            await tx.inventoryMovement.create({
+              data: {
+                inventoryId: variant.inventory.id,
+                type:
+                  delta > 0
+                    ? InventoryMovementType.RESTOCK
+                    : InventoryMovementType.ADJUSTMENT,
+                quantityDelta: delta,
+                reason: "Modification manuelle du stock depuis la fiche produit",
+              },
+            });
+          }
+        } else {
+          const createdInv = await tx.inventory.create({
+            data: {
+              variantId: variant.id,
+              quantity: stockEntry.quantity,
+              reserved: 0,
+              lowStockThreshold: 5,
+            },
+          });
+          if (stockEntry.quantity > 0) {
+            await tx.inventoryMovement.create({
+              data: {
+                inventoryId: createdInv.id,
+                type: InventoryMovementType.INITIAL,
+                quantityDelta: stockEntry.quantity,
+                reason: "Initialisation manuelle du stock produit",
+              },
+            });
+          }
+        }
+      }
+    }
+
+    if (input.basePrice !== undefined || input.compareAtPrice !== undefined) {
+      await tx.productVariant.updateMany({
+        where: { productId: id, isActive: true },
+        data: {
+          ...(input.basePrice !== undefined ? { price: input.basePrice } : {}),
+          ...(input.compareAtPrice !== undefined
+            ? { compareAtPrice: input.compareAtPrice }
+            : {}),
+        },
+      });
     }
 
     return tx.product.update({

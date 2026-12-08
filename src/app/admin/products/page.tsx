@@ -70,6 +70,14 @@ interface ProductItem {
   totalStock: number;
   primaryImage: string | null;
   sizes: string[];
+  variants: Array<{
+    id: string;
+    name: string;
+    size: string | null;
+    sku: string;
+    quantity: number;
+    reserved: number;
+  }>;
   images: Array<{
     id: string;
     url: string;
@@ -131,16 +139,27 @@ export default function AdminProductsPage() {
   // Confirmation de suppression produit
   const [deletingProduct, setDeletingProduct] = useState<ProductItem | null>(null);
 
+  // Édition rapide du stock (quantité) par variante / taille
+  const [editingStockProduct, setEditingStockProduct] =
+    useState<ProductItem | null>(null);
+  const [editStockValues, setEditStockValues] = useState<Record<string, number>>(
+    {},
+  );
+
+  function parseSizeTokens(raw: string): string[] {
+    return raw
+      .split(/[,;]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+
   function appendSizes(
     raw: string,
     current: string[],
     setter: (next: string[]) => void,
     clearInput: () => void,
   ) {
-    const parts = raw
-      .split(/[,;]+/)
-      .map((s) => s.trim())
-      .filter(Boolean);
+    const parts = parseSizeTokens(raw);
     if (parts.length === 0) return;
     const merged = Array.from(new Set([...current, ...parts]));
     setter(merged);
@@ -178,10 +197,13 @@ export default function AdminProductsPage() {
         throw new Error("Veuillez ajouter au moins une image depuis votre appareil.");
       }
 
+      const finalSizes = Array.from(
+        new Set([...productSizes, ...parseSizeTokens(sizeInput)]),
+      );
       const baseSku = variantSku.trim() || `SKU-${Date.now().toString().slice(-6)}`;
       const variantsPayload =
-        productSizes.length > 0
-          ? productSizes.map((sz, idx) => ({
+        finalSizes.length > 0
+          ? finalSizes.map((sz, idx) => ({
               name: `Taille ${sz}`,
               size: sz,
               sku: `${baseSku}-${sz.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 6) || idx + 1}`,
@@ -349,12 +371,15 @@ export default function AdminProductsPage() {
   const updateSizesMutation = useMutation({
     mutationFn: async () => {
       if (!editingSizesProduct) return;
+      const finalSizes = Array.from(
+        new Set([...editSizesList, ...parseSizeTokens(editSizeInput)]),
+      );
       const res = await fetch(`/api/admin/products/${editingSizesProduct.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
-          sizes: editSizesList,
+          sizes: finalSizes,
         }),
       });
       const json = await res.json();
@@ -371,6 +396,42 @@ export default function AdminProductsPage() {
       setEditSizesList([]);
       setEditSizeInput("");
       toast.success("Options de taille mises à jour !");
+    },
+    onError: (err: Error) => {
+      toast.error(err.message);
+    },
+  });
+
+  const updateStockMutation = useMutation({
+    mutationFn: async () => {
+      if (!editingStockProduct) return;
+      const variantStocks = editingStockProduct.variants.map((v) => ({
+        variantId: v.id,
+        quantity: Math.max(0, Number(editStockValues[v.id] ?? v.quantity) || 0),
+      }));
+
+      const res = await fetch(`/api/admin/products/${editingStockProduct.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ variantStocks }),
+      });
+
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(
+          json?.error?.message ?? "Erreur lors de la mise à jour du stock.",
+        );
+      }
+      return json;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-products"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-inventory"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-kpis"] });
+      setEditingStockProduct(null);
+      setEditStockValues({});
+      toast.success("Stock mis à jour avec succès !");
     },
     onError: (err: Error) => {
       toast.error(err.message);
@@ -754,8 +815,26 @@ export default function AdminProductsPage() {
                       </div>
                     </TableCell>
                     <TableCell className="text-xs">
-                      <span className="font-semibold">{product.totalStock}</span>{" "}
-                      en stock ({product.variantCount} var.)
+                      <div className="flex flex-col gap-0.5">
+                        <div>
+                          <span className="font-semibold">{product.totalStock}</span>{" "}
+                          en stock ({product.variantCount} var.)
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingStockProduct(product);
+                            const initialMap: Record<string, number> = {};
+                            for (const v of product.variants ?? []) {
+                              initialMap[v.id] = v.quantity;
+                            }
+                            setEditStockValues(initialMap);
+                          }}
+                          className="text-3xs text-primary hover:underline text-left mt-0.5 cursor-pointer font-medium"
+                        >
+                          Modifier stock
+                        </button>
+                      </div>
                     </TableCell>
                     <TableCell className="text-xs font-semibold">
                       {product.salesCount}
@@ -1172,6 +1251,83 @@ export default function AdminProductsPage() {
               {deleteProductMutation.isPending
                 ? "Suppression..."
                 : "Confirmer la suppression"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Dialogue de modification du stock (quantité) par variante / taille */}
+      <Dialog
+        open={!!editingStockProduct}
+        onOpenChange={(open) => {
+          if (!open) {
+            setEditingStockProduct(null);
+            setEditStockValues({});
+          }
+        }}
+      >
+        <DialogContent className="max-w-md max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Modifier le stock (quantité)</DialogTitle>
+            <DialogDescription>
+              {editingStockProduct?.name}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3 py-2">
+            {(editingStockProduct?.variants ?? []).map((variant) => (
+              <div
+                key={variant.id}
+                className="flex items-center justify-between gap-4 rounded-lg border border-border bg-secondary/20 p-3"
+              >
+                <div className="min-w-0">
+                  <Label
+                    htmlFor={`stock-${variant.id}`}
+                    className="text-sm font-semibold text-foreground block"
+                  >
+                    {variant.size ? `Taille ${variant.size}` : variant.name}
+                  </Label>
+                  <span className="text-2xs text-muted-foreground font-mono">
+                    {variant.sku}
+                    {variant.reserved > 0
+                      ? ` · ${variant.reserved} réservé(s)`
+                      : ""}
+                  </span>
+                </div>
+                <Input
+                  id={`stock-${variant.id}`}
+                  type="number"
+                  min={variant.reserved}
+                  value={editStockValues[variant.id] ?? variant.quantity}
+                  onChange={(e) =>
+                    setEditStockValues((prev) => ({
+                      ...prev,
+                      [variant.id]: Math.max(0, Number(e.target.value)),
+                    }))
+                  }
+                  className="w-24 text-center font-semibold"
+                />
+              </div>
+            ))}
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setEditingStockProduct(null);
+                setEditStockValues({});
+              }}
+            >
+              Annuler
+            </Button>
+            <Button
+              onClick={() => updateStockMutation.mutate()}
+              disabled={updateStockMutation.isPending}
+            >
+              {updateStockMutation.isPending
+                ? "Enregistrement..."
+                : "Enregistrer le stock"}
             </Button>
           </DialogFooter>
         </DialogContent>

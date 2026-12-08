@@ -14,6 +14,8 @@ import {
 import { AppError } from "@/lib/errors/app-error";
 import { Skeleton } from "@/components/ui/skeleton";
 
+export const dynamic = "force-dynamic";
+
 interface Props {
   params: Promise<{ slug: string }>;
 }

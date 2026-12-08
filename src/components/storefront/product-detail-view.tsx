@@ -318,7 +318,9 @@ export function ProductDetailView({
               <span className="font-medium">
                 {showVariantSelector
                   ? hasSizes
-                    ? "Choisir une taille"
+                    ? activeVariant?.size
+                      ? `Taille : ${activeVariant.size}`
+                      : "Choisir une taille"
                     : "Variante"
                   : "Disponibilité"}
               </span>

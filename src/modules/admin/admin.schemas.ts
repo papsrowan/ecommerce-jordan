@@ -63,6 +63,14 @@ export const createProductSchema = z.object({
 
 export const updateProductSchema = createProductSchema.partial().extend({
   sizes: z.array(z.string().trim().min(1).max(40)).optional(),
+  variantStocks: z
+    .array(
+      z.object({
+        variantId: z.string().min(1),
+        quantity: z.coerce.number().int().min(0),
+      }),
+    )
+    .optional(),
 });
 
 export const createCategorySchema = z.object({
