@@ -3,14 +3,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { Loader2, Search } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
+import { Link, useRouter } from "@/i18n/navigation";
 import { formatMoney } from "@/lib/utils";
 import type { ProductCardDTO } from "@/components/storefront/product-card";
 
 export function InstantSearch({ initialQuery = "" }: { initialQuery?: string }) {
+  const locale = useLocale();
+  const t = useTranslations("catalog");
   const router = useRouter();
   const [query, setQuery] = useState(initialQuery);
   const [debounced, setDebounced] = useState(initialQuery);
@@ -36,11 +38,11 @@ export function InstantSearch({ initialQuery = "" }: { initialQuery?: string }) 
   }, []);
 
   const { data, isFetching } = useQuery<{ items: ProductCardDTO[] }>({
-    queryKey: ["products", "instant-search", debounced],
+    queryKey: ["products", "instant-search", locale, debounced],
     enabled: debounced.length >= 2,
     queryFn: async () => {
       const res = await fetch(
-        `/api/products/search?q=${encodeURIComponent(debounced)}`,
+        `/api/products/search?q=${encodeURIComponent(debounced)}&locale=${encodeURIComponent(locale)}`,
       );
       if (!res.ok) return { items: [] };
       return res.json();
@@ -65,9 +67,9 @@ export function InstantSearch({ initialQuery = "" }: { initialQuery?: string }) 
             setQuery(e.target.value);
             setOpen(true);
           }}
-          placeholder="Rechercher un modèle, une marque, un SKU..."
+          placeholder={t("searchPlaceholder")}
           className="pl-9 pr-9"
-          aria-label="Rechercher un produit"
+          aria-label={t("searchLabel")}
         />
         {isFetching && (
           <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />
@@ -113,9 +115,7 @@ export function InstantSearch({ initialQuery = "" }: { initialQuery?: string }) 
             </ul>
           ) : (
             <div className="p-4 text-center text-sm text-muted-foreground">
-              {isFetching
-                ? "Recherche en cours..."
-                : "Aucun produit trouvé pour cette recherche."}
+              {isFetching ? t("searching") : t("noSearchResults")}
             </div>
           )}
         </div>

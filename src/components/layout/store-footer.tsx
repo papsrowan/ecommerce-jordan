@@ -1,6 +1,11 @@
-import Link from "next/link";
+"use client";
+
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 
 export function StoreFooter() {
+  const t = useTranslations("footer");
+
   return (
     <footer className="border-t border-border bg-card">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -8,19 +13,19 @@ export function StoreFooter() {
           <div>
             <span className="text-base font-extrabold tracking-tight flex items-center gap-1.5">
               <span className="text-lg">🏷️</span>
-              <span>DESTOCKAGE</span><span className="text-primary font-black">PRO</span>
+              <span>DESTOCKAGE</span>
+              <span className="text-primary font-black">PRO</span>
             </span>
             <p className="mt-3 text-sm text-muted-foreground">
-              Le spécialiste du déstockage multimarques et commerce général en Europe. Grandes marques
-              neuves à prix cassés toute l&apos;année, Livraison Express Pro 48-72h gratuite.
+              {t("description")}
             </p>
           </div>
           <div>
-            <h3 className="text-sm font-semibold">Rayons & Arrivages</h3>
+            <h3 className="text-sm font-semibold">{t("departments")}</h3>
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
               <li>
                 <Link href="/products" className="hover:text-foreground">
-                  Tous les déstockages
+                  {t("allDeals")}
                 </Link>
               </li>
               <li>
@@ -28,7 +33,7 @@ export function StoreFooter() {
                   href="/categories/high-tech-multimedia"
                   className="hover:text-foreground"
                 >
-                  High-Tech & Multimédia
+                  {t("highTech")}
                 </Link>
               </li>
               <li>
@@ -36,7 +41,7 @@ export function StoreFooter() {
                   href="/categories/electromenager"
                   className="hover:text-foreground"
                 >
-                  Électroménager
+                  {t("appliances")}
                 </Link>
               </li>
               <li>
@@ -44,7 +49,7 @@ export function StoreFooter() {
                   href="/categories/mobilite-velos"
                   className="hover:text-foreground"
                 >
-                  Mobilité & Vélos
+                  {t("mobility")}
                 </Link>
               </li>
               <li>
@@ -52,7 +57,7 @@ export function StoreFooter() {
                   href="/categories/maison-jardin"
                   className="hover:text-foreground"
                 >
-                  Maison & Jardin
+                  {t("homeGarden")}
                 </Link>
               </li>
               <li>
@@ -60,22 +65,22 @@ export function StoreFooter() {
                   href="/categories/outillage-bricolage"
                   className="hover:text-foreground"
                 >
-                  Outillage & Bricolage
+                  {t("tools")}
                 </Link>
               </li>
             </ul>
           </div>
           <div>
-            <h3 className="text-sm font-semibold">Espace Client</h3>
+            <h3 className="text-sm font-semibold">{t("customerArea")}</h3>
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
               <li>
                 <Link href="/account" className="hover:text-foreground">
-                  Mon profil
+                  {t("profile")}
                 </Link>
               </li>
               <li>
                 <Link href="/account/orders" className="hover:text-foreground">
-                  Suivi des commandes
+                  {t("orderTracking")}
                 </Link>
               </li>
               <li>
@@ -83,26 +88,28 @@ export function StoreFooter() {
                   href="/account/addresses"
                   className="hover:text-foreground"
                 >
-                  Mes adresses
+                  {t("addresses")}
                 </Link>
               </li>
               <li>
-                <Link href="/account/wishlist" className="hover:text-foreground">
-                  Mes favoris
+                <Link
+                  href="/account/wishlist"
+                  className="hover:text-foreground"
+                >
+                  {t("wishlist")}
                 </Link>
               </li>
             </ul>
           </div>
           <div>
-            <h3 className="text-sm font-semibold">Paiements & Livraison</h3>
+            <h3 className="text-sm font-semibold">{t("paymentAndShipping")}</h3>
             <p className="mt-3 text-sm text-muted-foreground">
-              Règlement sécurisé par virement bancaire via Wise avec confirmation par bordereau.
-              Livraison Express Pro 48-72h gratuite sur tous les articles en Union européenne.
+              {t("paymentText")}
             </p>
           </div>
         </div>
         <div className="mt-10 border-t border-border pt-6 text-xs text-muted-foreground">
-          © 2024 Destockage Pro. Tous droits réservés.
+          {t("copyright")}
         </div>
       </div>
     </footer>

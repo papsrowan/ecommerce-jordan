@@ -12,8 +12,7 @@ import {
   Truck,
 } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +22,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
+import { Link, useRouter } from "@/i18n/navigation";
+import { LOCALE_META, type AppLocale } from "@/i18n/routing";
 import { cn, formatMoney } from "@/lib/utils";
 import {
   ProductCard,
@@ -78,6 +79,10 @@ export function ProductDetailView({
 }: {
   product: ProductDetailDTO;
 }) {
+  const t = useTranslations("product");
+  const tCat = useTranslations("catalog");
+  const tCart = useTranslations("cart");
+  const locale = useLocale() as AppLocale;
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -123,9 +128,9 @@ export function ProductDetailView({
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["cart"] });
-      toast.success("Article ajouté au panier.", {
+      toast.success(t("addedToCart"), {
         action: {
-          label: "Voir le panier",
+          label: t("viewCart"),
           onClick: () => router.push("/cart"),
         },
       });
@@ -143,14 +148,14 @@ export function ProductDetailView({
         credentials: "include",
         body: JSON.stringify({ productId: product.id }),
       });
-      if (res.status === 401) throw new Error("Connectez-vous pour enregistrer.");
-      if (!res.ok) throw new Error("Erreur favoris.");
+      if (res.status === 401) throw new Error(tCat("wishlistLogin"));
+      if (!res.ok) throw new Error(tCat("wishlistError"));
       return res.json() as Promise<{ wishlisted: boolean }>;
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["wishlist"] });
       toast.success(
-        data.wishlisted ? "Ajouté aux favoris." : "Retiré des favoris.",
+        data.wishlisted ? tCat("wishlistAdded") : tCat("wishlistRemoved"),
       );
     },
     onError: (err: Error) => toast.info(err.message),
@@ -170,17 +175,17 @@ export function ProductDetailView({
       });
       const data = await res.json();
       if (res.status === 401) {
-        throw new Error("Connectez-vous pour publier un avis.");
+        throw new Error(t("reviewLogin"));
       }
       if (!res.ok) {
-        throw new Error(data?.error?.message ?? "Impossible d'envoyer l'avis.");
+        throw new Error(data?.error?.message ?? "Error");
       }
       return data;
     },
     onSuccess: () => {
       setReviewTitle("");
       setReviewComment("");
-      toast.success("Merci ! Votre avis a été publié.");
+      toast.success(t("reviewSuccess"));
       router.refresh();
     },
     onError: (err: Error) => toast.error(err.message),
@@ -195,9 +200,9 @@ export function ProductDetailView({
 
   return (
     <div className="space-y-16">
-      <nav aria-label="Fil d'Ariane" className="text-xs text-muted-foreground">
+      <nav aria-label="Breadcrumb" className="text-xs text-muted-foreground">
         <Link href="/" className="hover:text-foreground">
-          Accueil
+          {t("home")}
         </Link>
         <span className="mx-2">/</span>
         {product.category.parent && (
@@ -236,7 +241,7 @@ export function ProductDetailView({
               />
             ) : (
               <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-                Aucune image disponible
+                {t("noImage")}
               </div>
             )}
           </div>
@@ -303,7 +308,7 @@ export function ProductDetailView({
                     {product.ratingAvg.toFixed(1)}
                   </span>
                   <span className="text-muted-foreground">
-                    ({product.reviewCount} avis)
+                    ({t("reviewCount", { count: product.reviewCount })})
                   </span>
                 </div>
               )}
@@ -319,18 +324,17 @@ export function ProductDetailView({
                 {showVariantSelector
                   ? hasSizes
                     ? activeVariant?.size
-                      ? `Taille : ${activeVariant.size}`
-                      : "Choisir une taille"
-                    : "Variante"
-                  : "Disponibilité"}
+                      ? `${tCart("size")} : ${activeVariant.size}`
+                      : t("chooseSize")
+                    : t("variant")
+                  : t("availability")}
               </span>
               {availableStock > 0 ? (
                 <Badge variant="success">
-                  En stock ({availableStock} disponible
-                  {availableStock > 1 ? "s" : ""})
+                  {t("inStock", { count: availableStock })}
                 </Badge>
               ) : (
-                <Badge variant="destructive">Rupture de stock</Badge>
+                <Badge variant="destructive">{t("outOfStock")}</Badge>
               )}
             </div>
 
@@ -383,7 +387,7 @@ export function ProductDetailView({
             <div className="flex items-center rounded-md border border-border bg-card">
               <button
                 type="button"
-                aria-label="Diminuer la quantité"
+                aria-label={tCart("decreaseQty")}
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                 className="flex h-10 w-10 items-center justify-center hover:bg-secondary cursor-pointer"
               >
@@ -394,7 +398,7 @@ export function ProductDetailView({
               </span>
               <button
                 type="button"
-                aria-label="Augmenter la quantité"
+                aria-label={tCart("increaseQty")}
                 onClick={() =>
                   setQuantity((q) => Math.min(Math.max(1, availableStock), q + 1))
                 }
@@ -412,17 +416,17 @@ export function ProductDetailView({
             >
               <ShoppingBag className="h-4 w-4" />
               {addToCartMutation.isPending
-                ? "Ajout en cours..."
+                ? t("adding")
                 : availableStock > 0
-                  ? "Ajouter au panier"
-                  : "Indisponible"}
+                  ? t("addToCart")
+                  : t("unavailable")}
             </Button>
 
             <Button
               variant="outline"
               size="icon"
               className="h-11 w-11"
-              aria-label="Ajouter aux favoris"
+              aria-label={tCat("addWishlist")}
               onClick={() => wishlistMutation.mutate()}
             >
               <Heart className="h-4 w-4" />
@@ -436,11 +440,11 @@ export function ProductDetailView({
           <div className="grid gap-3 rounded-xl border border-border bg-card p-4 text-xs text-muted-foreground sm:grid-cols-2">
             <div className="flex items-center gap-2.5">
               <Truck className="h-4 w-4 text-emerald-600" />
-              <span>Livraison Express Pro 48-72h gratuite</span>
+              <span>{t("freeShipping")}</span>
             </div>
             <div className="flex items-center gap-2.5">
               <ShieldCheck className="h-4 w-4 text-emerald-600" />
-              <span>Authenticité vérifiée & virement sécurisé Wise</span>
+              <span>{t("authenticWise")}</span>
             </div>
           </div>
         </div>
@@ -450,9 +454,9 @@ export function ProductDetailView({
       <section className="space-y-6 border-t border-border pt-12">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">Avis clients</h2>
+            <h2 className="text-2xl font-bold tracking-tight">{t("reviews")}</h2>
             <p className="text-sm text-muted-foreground">
-              {product.reviewCount} avis vérifié(s) pour cet article.
+              {t("reviewCount", { count: product.reviewCount })}
             </p>
           </div>
         </div>
@@ -462,8 +466,7 @@ export function ProductDetailView({
             {product.reviews.length === 0 ? (
               <Card>
                 <CardContent className="py-10 text-center text-sm text-muted-foreground">
-                  Aucun avis pour le moment. Soyez le premier à partager votre
-                  expérience.
+                  {t("noReviews")}
                 </CardContent>
               </Card>
             ) : (
@@ -478,12 +481,14 @@ export function ProductDetailView({
                         {rev.isVerifiedPurchase && (
                           <Badge variant="secondary" className="gap-1">
                             <CheckCircle2 className="h-3 w-3 text-emerald-600" />
-                            Achat vérifié
+                            {t("verifiedPurchase")}
                           </Badge>
                         )}
                       </div>
                       <span className="text-xs text-muted-foreground">
-                        {new Date(rev.createdAt).toLocaleDateString("fr-FR")}
+                        {new Date(rev.createdAt).toLocaleDateString(
+                          LOCALE_META[locale].intlTag,
+                        )}
                       </span>
                     </div>
                     <div className="flex items-center gap-1">
@@ -513,11 +518,11 @@ export function ProductDetailView({
 
           <Card className="h-fit">
             <CardHeader>
-              <CardTitle className="text-lg">Laisser un avis</CardTitle>
+              <CardTitle className="text-lg">{t("writeReview")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label>Note</Label>
+                <Label>{t("yourRating")}</Label>
                 <div className="flex gap-1.5">
                   {[1, 2, 3, 4, 5].map((n) => (
                     <button
@@ -525,7 +530,7 @@ export function ProductDetailView({
                       type="button"
                       onClick={() => setRating(n)}
                       className="p-1 cursor-pointer"
-                      aria-label={`${n} étoiles`}
+                      aria-label={`${n}/5`}
                     >
                       <Star
                         className={cn(
@@ -540,7 +545,7 @@ export function ProductDetailView({
                 </div>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="reviewTitle">Titre (optionnel)</Label>
+                <Label htmlFor="reviewTitle">{t("reviewTitle")}</Label>
                 <Input
                   id="reviewTitle"
                   value={reviewTitle}
@@ -548,7 +553,7 @@ export function ProductDetailView({
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="reviewComment">Votre commentaire</Label>
+                <Label htmlFor="reviewComment">{t("reviewComment")}</Label>
                 <Textarea
                   id="reviewComment"
                   value={reviewComment}
@@ -562,7 +567,9 @@ export function ProductDetailView({
                 }
                 onClick={() => reviewMutation.mutate()}
               >
-                {reviewMutation.isPending ? "Envoi..." : "Publier mon avis"}
+                {reviewMutation.isPending
+                  ? t("publishing")
+                  : t("publishReview")}
               </Button>
             </CardContent>
           </Card>
@@ -573,7 +580,7 @@ export function ProductDetailView({
       {product.relatedProducts.length > 0 && (
         <section className="space-y-6 border-t border-border pt-12">
           <h2 className="text-2xl font-bold tracking-tight">
-            Vous aimerez aussi
+            {t("relatedProducts")}
           </h2>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {product.relatedProducts.map((rel) => (

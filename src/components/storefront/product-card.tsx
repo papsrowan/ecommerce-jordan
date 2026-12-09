@@ -3,10 +3,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Heart, Star } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { Link } from "@/i18n/navigation";
 import { cn, formatMoney } from "@/lib/utils";
 
 export interface ProductCardDTO {
@@ -34,6 +35,7 @@ export function ProductCard({
   product: ProductCardDTO;
   initialWishlisted?: boolean;
 }) {
+  const t = useTranslations("catalog");
   const queryClient = useQueryClient();
   const [wishlisted, setWishlisted] = useState(initialWishlisted);
 
@@ -56,15 +58,13 @@ export function ProductCard({
     onSuccess: (data) => {
       setWishlisted(data.wishlisted);
       queryClient.invalidateQueries({ queryKey: ["wishlist"] });
-      toast.success(
-        data.wishlisted ? "Ajouté aux favoris." : "Retiré des favoris.",
-      );
+      toast.success(data.wishlisted ? t("wishlistAdded") : t("wishlistRemoved"));
     },
     onError: (err) => {
       if (err.message === "AUTH_REQUIRED") {
-        toast.info("Connectez-vous pour enregistrer vos favoris.");
+        toast.info(t("wishlistLogin"));
       } else {
-        toast.error("Impossible de mettre à jour les favoris.");
+        toast.error(t("wishlistError"));
       }
     },
   });
@@ -87,17 +87,17 @@ export function ProductCard({
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-xs text-muted-foreground">
-              Image indisponible
+              {t("imageUnavailable")}
             </div>
           )}
         </Link>
 
         <div className="absolute left-3 top-3 flex flex-col gap-1.5">
           {!product.inStock && (
-            <Badge variant="destructive">Rupture</Badge>
+            <Badge variant="destructive">{t("outOfStock")}</Badge>
           )}
           {product.inStock && hasDiscount && (
-            <Badge variant="accent">Promo</Badge>
+            <Badge variant="accent">{t("promo")}</Badge>
           )}
         </div>
 
@@ -105,9 +105,7 @@ export function ProductCard({
           type="button"
           onClick={() => wishlistMutation.mutate()}
           disabled={wishlistMutation.isPending}
-          aria-label={
-            wishlisted ? "Retirer des favoris" : "Ajouter aux favoris"
-          }
+          aria-label={wishlisted ? t("removeWishlist") : t("addWishlist")}
           className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-card/90 text-foreground shadow-xs backdrop-blur-xs transition hover:bg-card cursor-pointer"
         >
           <Heart

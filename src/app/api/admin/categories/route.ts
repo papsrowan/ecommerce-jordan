@@ -46,6 +46,9 @@ export async function POST(request: Request) {
         parentId: input.parentId || null,
         sortOrder: input.sortOrder ?? 0,
         isActive: input.isActive ?? true,
+        ...(input.translations
+          ? { translations: input.translations }
+          : {}),
       },
       include: {
         _count: { select: { products: true } },

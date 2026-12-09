@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server";
+import { normalizeLocale } from "@/i18n/routing";
 import { handleApiError } from "@/lib/errors/app-error";
 import { listCategoriesTree } from "@/modules/catalog/catalog.service";
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    const categories = await listCategoriesTree();
+    const { searchParams } = new URL(request.url);
+    const locale = normalizeLocale(searchParams.get("locale"));
+    const categories = await listCategoriesTree(locale);
     return NextResponse.json({ categories });
   } catch (error) {
     return handleApiError(error);

@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   ExternalLink,
   Images,
+  Languages,
   Link2,
   Plus,
   Ruler,
@@ -16,6 +17,16 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  LOCALE_META,
+  NON_DEFAULT_LOCALES,
+  type NonDefaultLocale,
+} from "@/i18n/routing";
+import {
+  countTranslatedLocales,
+  parseProductTranslations,
+  type ProductTranslationsMap,
+} from "@/lib/i18n/localize";
 import {
   ProductImageUploader,
   type UploadedProductImage,
@@ -56,11 +67,14 @@ import { formatMoney } from "@/lib/utils";
 interface ProductItem {
   id: string;
   name: string;
+  subtitle: string | null;
+  description: string;
   slug: string;
   basePrice: number;
   compareAtPrice: number | null;
   currency: string;
   paymentUrl: string | null;
+  translations?: ProductTranslationsMap | null;
   isActive: boolean;
   isFeatured: boolean;
   salesCount: number;
@@ -145,6 +159,13 @@ export default function AdminProductsPage() {
   const [editStockValues, setEditStockValues] = useState<Record<string, number>>(
     {},
   );
+
+  // Édition des traductions produit (EN, DE, ES, IT, NL)
+  const [translatingProduct, setTranslatingProduct] =
+    useState<ProductItem | null>(null);
+  const [activeTransLocale, setActiveTransLocale] =
+    useState<NonDefaultLocale>("en");
+  const [transDraft, setTransDraft] = useState<ProductTranslationsMap>({});
 
   function parseSizeTokens(raw: string): string[] {
     return raw
@@ -432,6 +453,34 @@ export default function AdminProductsPage() {
       setEditingStockProduct(null);
       setEditStockValues({});
       toast.success("Stock mis à jour avec succès !");
+    },
+    onError: (err: Error) => {
+      toast.error(err.message);
+    },
+  });
+
+  const updateTranslationsMutation = useMutation({
+    mutationFn: async () => {
+      if (!translatingProduct) return;
+      const res = await fetch(`/api/admin/products/${translatingProduct.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ translations: transDraft }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(
+          json?.error?.message ?? "Erreur lors de l'enregistrement des traductions.",
+        );
+      }
+      return json;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-products"] });
+      setTranslatingProduct(null);
+      setTransDraft({});
+      toast.success("Traductions du produit enregistrées !");
     },
     onError: (err: Error) => {
       toast.error(err.message);
@@ -781,6 +830,9 @@ export default function AdminProductsPage() {
                             Tailles : {product.sizes.join(", ")}
                           </span>
                         )}
+                        <span className="rounded bg-secondary px-1.5 py-0.5 text-2xs font-medium text-muted-foreground">
+                          {countTranslatedLocales(product.translations)}/5 langues
+                        </span>
                       </div>
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground">
@@ -893,6 +945,21 @@ export default function AdminProductsPage() {
                         >
                           <Images className="h-3.5 w-3.5 mr-1" />
                           Images
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setTranslatingProduct(product);
+                            setTransDraft(
+                              parseProductTranslations(product.translations),
+                            );
+                            setActiveTransLocale("en");
+                          }}
+                          className="h-8 text-xs"
+                        >
+                          <Languages className="h-3.5 w-3.5 mr-1" />
+                          Traductions
                         </Button>
                         <Button
                           variant="ghost"
@@ -1328,6 +1395,166 @@ export default function AdminProductsPage() {
               {updateStockMutation.isPending
                 ? "Enregistrement..."
                 : "Enregistrer le stock"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Dialogue de traductions produit (EN, DE, ES, IT, NL) */}
+      <Dialog
+        open={!!translatingProduct}
+        onOpenChange={(open) => {
+          if (!open) {
+            setTranslatingProduct(null);
+            setTransDraft({});
+          }
+        }}
+      >
+        <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Traductions de la fiche produit</DialogTitle>
+            <DialogDescription>
+              Version française de référence :{" "}
+              <span className="font-semibold text-foreground">
+                {translatingProduct?.name}
+              </span>
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 py-2">
+            <div className="flex flex-wrap gap-1.5 border-b border-border pb-3">
+              {NON_DEFAULT_LOCALES.map((loc) => {
+                const entry = transDraft[loc];
+                const filled = Boolean(
+                  entry?.name?.trim() ||
+                    entry?.subtitle?.trim() ||
+                    entry?.description?.trim(),
+                );
+                const isSelected = activeTransLocale === loc;
+                return (
+                  <button
+                    key={loc}
+                    type="button"
+                    onClick={() => setActiveTransLocale(loc)}
+                    className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition cursor-pointer ${
+                      isSelected
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-card text-foreground hover:bg-secondary"
+                    }`}
+                  >
+                    <span>{LOCALE_META[loc].flag}</span>
+                    <span>{LOCALE_META[loc].shortLabel}</span>
+                    {filled && (
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          isSelected ? "bg-primary-foreground" : "bg-emerald-500"
+                        }`}
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="rounded-lg bg-secondary/40 p-3 text-xs space-y-1">
+              <div className="font-semibold text-foreground">
+                Français (base) : {translatingProduct?.name}
+              </div>
+              {translatingProduct?.subtitle && (
+                <div className="text-muted-foreground">
+                  {translatingProduct.subtitle}
+                </div>
+              )}
+              {translatingProduct?.description && (
+                <div className="text-muted-foreground line-clamp-3">
+                  {translatingProduct.description}
+                </div>
+              )}
+            </div>
+
+            <div>
+              <Label htmlFor="prodTransName">
+                Nom ({LOCALE_META[activeTransLocale].label})
+              </Label>
+              <Input
+                id="prodTransName"
+                value={transDraft[activeTransLocale]?.name ?? ""}
+                onChange={(e) =>
+                  setTransDraft((prev) => ({
+                    ...prev,
+                    [activeTransLocale]: {
+                      ...prev[activeTransLocale],
+                      name: e.target.value,
+                    },
+                  }))
+                }
+                className="mt-1"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="prodTransSub">
+                Sous-titre ({LOCALE_META[activeTransLocale].label})
+              </Label>
+              <Input
+                id="prodTransSub"
+                value={transDraft[activeTransLocale]?.subtitle ?? ""}
+                onChange={(e) =>
+                  setTransDraft((prev) => ({
+                    ...prev,
+                    [activeTransLocale]: {
+                      ...prev[activeTransLocale],
+                      subtitle: e.target.value,
+                    },
+                  }))
+                }
+                className="mt-1"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="prodTransDesc">
+                Description ({LOCALE_META[activeTransLocale].label})
+              </Label>
+              <Textarea
+                id="prodTransDesc"
+                rows={4}
+                value={transDraft[activeTransLocale]?.description ?? ""}
+                onChange={(e) =>
+                  setTransDraft((prev) => ({
+                    ...prev,
+                    [activeTransLocale]: {
+                      ...prev[activeTransLocale],
+                      description: e.target.value,
+                    },
+                  }))
+                }
+                className="mt-1"
+              />
+            </div>
+
+            <p className="text-2xs text-muted-foreground">
+              Laissez un champ vide pour afficher automatiquement la version française par défaut dans cette langue.
+            </p>
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setTranslatingProduct(null);
+                setTransDraft({});
+              }}
+            >
+              Annuler
+            </Button>
+            <Button
+              onClick={() => updateTranslationsMutation.mutate()}
+              disabled={updateTranslationsMutation.isPending}
+            >
+              {updateTranslationsMutation.isPending
+                ? "Enregistrement..."
+                : "Enregistrer les traductions"}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import NextLink from "next/link";
+import { useTranslations } from "next-intl";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Bell,
@@ -15,8 +15,9 @@ import {
   User as UserIcon,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { toast } from "sonner";
+import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -25,6 +26,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 interface AuthMeResponse {
@@ -38,6 +40,7 @@ interface AuthMeResponse {
 }
 
 export function StoreHeader() {
+  const t = useTranslations("header");
   const pathname = usePathname();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -64,8 +67,7 @@ export function StoreHeader() {
     },
   });
 
-  const cartCount =
-    cartData?.cart?.itemCount ?? cartData?.itemCount ?? 0;
+  const cartCount = cartData?.cart?.itemCount ?? cartData?.itemCount ?? 0;
 
   const user = authData?.user ?? null;
   const isStaff =
@@ -82,38 +84,39 @@ export function StoreHeader() {
       });
       await queryClient.invalidateQueries({ queryKey: ["auth", "me"] });
       await queryClient.invalidateQueries({ queryKey: ["cart"] });
-      toast.success("Déconnexion réussie.");
+      toast.success(t("logoutSuccess"));
       router.push("/");
       router.refresh();
     } catch {
-      toast.error("Impossible de se déconnecter.");
+      toast.error(t("logoutError"));
     }
   }
 
   const navLinks = [
-    { href: "/products", label: "Tous les Produits" },
-    { href: "/categories/high-tech-multimedia", label: "High-Tech" },
-    { href: "/categories/electromenager", label: "Électroménager" },
-    { href: "/categories/mobilite-velos", label: "Mobilité & Vélos" },
-    { href: "/categories/maison-jardin", label: "Maison & Déco" },
-    { href: "/categories/outillage-bricolage", label: "Outillage" },
+    { href: "/products", label: t("allProducts") },
+    { href: "/categories/high-tech-multimedia", label: t("highTech") },
+    { href: "/categories/electromenager", label: t("appliances") },
+    { href: "/categories/mobilite-velos", label: t("mobility") },
+    { href: "/categories/maison-jardin", label: t("homeDecor") },
+    { href: "/categories/outillage-bricolage", label: t("tools") },
   ];
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-card/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-8">
+        <div className="flex items-center gap-6 lg:gap-8">
           <Link
             href="/"
             className="text-lg font-extrabold tracking-tight text-foreground flex items-center gap-1.5"
           >
             <span className="text-xl">🏷️</span>
-            <span>DESTOCKAGE</span><span className="text-primary font-black">PRO</span>
+            <span>DESTOCKAGE</span>
+            <span className="text-primary font-black">PRO</span>
           </Link>
 
           <nav
-            aria-label="Navigation principale"
-            className="hidden items-center gap-6 md:flex"
+            aria-label="Navigation"
+            className="hidden items-center gap-5 lg:gap-6 md:flex"
           >
             {navLinks.map((link) => (
               <Link
@@ -132,8 +135,12 @@ export function StoreHeader() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" asChild aria-label="Rechercher">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <Suspense fallback={null}>
+            <LanguageSwitcher />
+          </Suspense>
+
+          <Button variant="ghost" size="icon" asChild aria-label={t("search")}>
             <Link href="/products?focus=search">
               <Search className="h-4 w-4" />
             </Link>
@@ -143,7 +150,7 @@ export function StoreHeader() {
             variant="ghost"
             size="icon"
             asChild
-            aria-label="Liste de favoris"
+            aria-label={t("wishlist")}
             className="hidden sm:inline-flex"
           >
             <Link href="/account/wishlist">
@@ -155,7 +162,7 @@ export function StoreHeader() {
             variant="ghost"
             size="icon"
             asChild
-            aria-label="Panier"
+            aria-label={t("cart")}
             className="relative"
           >
             <Link href="/cart">
@@ -189,10 +196,10 @@ export function StoreHeader() {
                 {isStaff && (
                   <>
                     <DropdownMenuItem asChild>
-                      <Link href="/admin">
+                      <NextLink href="/admin">
                         <Shield className="h-4 w-4" />
-                        Dashboard Admin
-                      </Link>
+                        {t("adminDashboard")}
+                      </NextLink>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                   </>
@@ -200,19 +207,19 @@ export function StoreHeader() {
                 <DropdownMenuItem asChild>
                   <Link href="/account">
                     <UserIcon className="h-4 w-4" />
-                    Mon profil
+                    {t("profile")}
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link href="/account/orders">
                     <Package className="h-4 w-4" />
-                    Mes commandes
+                    {t("orders")}
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link href="/account/notifications">
                     <Bell className="h-4 w-4" />
-                    Notifications
+                    {t("notifications")}
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
@@ -221,17 +228,17 @@ export function StoreHeader() {
                   className="text-destructive focus:text-destructive"
                 >
                   <LogOut className="h-4 w-4" />
-                  Déconnexion
+                  {t("logout")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
             <div className="hidden items-center gap-2 sm:flex">
               <Button variant="ghost" size="sm" asChild>
-                <Link href="/auth/login">Connexion</Link>
+                <Link href="/auth/login">{t("login")}</Link>
               </Button>
               <Button size="sm" asChild>
-                <Link href="/auth/register">Créer un compte</Link>
+                <Link href="/auth/register">{t("register")}</Link>
               </Button>
             </div>
           )}
@@ -240,7 +247,7 @@ export function StoreHeader() {
             variant="ghost"
             size="icon"
             className="md:hidden"
-            aria-label="Menu mobile"
+            aria-label={t("mobileMenu")}
             onClick={() => setMobileMenuOpen((v) => !v)}
           >
             {mobileMenuOpen ? (
@@ -272,7 +279,7 @@ export function StoreHeader() {
                     href="/auth/login"
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    Connexion
+                    {t("login")}
                   </Link>
                 </Button>
                 <Button size="sm" asChild className="flex-1">
@@ -280,7 +287,7 @@ export function StoreHeader() {
                     href="/auth/register"
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    Inscription
+                    {t("signUpShort")}
                   </Link>
                 </Button>
               </div>

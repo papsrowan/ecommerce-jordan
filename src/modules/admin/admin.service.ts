@@ -8,6 +8,7 @@ import {
 } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { AppError } from "@/lib/errors/app-error";
+import { parseProductTranslations } from "@/lib/i18n/localize";
 import { slugify } from "@/lib/utils";
 import type {
   AdjustStockInput,
@@ -16,6 +17,7 @@ import type {
   CreateCategoryInput,
   CreateCouponInput,
   CreateProductInput,
+  UpdateCategoryInput,
   UpdateProductInput,
   UpdateStoreSettingsInput,
 } from "./admin.schemas";
@@ -199,11 +201,14 @@ export async function adminListProducts(page = 1, limit = 20, q?: string) {
       return {
         id: p.id,
         name: p.name,
+        subtitle: p.subtitle,
+        description: p.description,
         slug: p.slug,
         basePrice: p.basePrice,
         compareAtPrice: p.compareAtPrice,
         currency: p.currency,
         paymentUrl: p.paymentUrl,
+        translations: parseProductTranslations(p.translations),
         isActive: p.isActive,
         isFeatured: p.isFeatured,
         salesCount: p.salesCount,
@@ -258,6 +263,9 @@ export async function adminCreateProduct(input: CreateProductInput) {
         categoryId: input.categoryId,
         brandId: input.brandId ?? null,
         paymentUrl: input.paymentUrl ?? null,
+        translations: input.translations
+          ? (input.translations as Prisma.InputJsonValue)
+          : undefined,
         isFeatured: input.isFeatured,
         isActive: input.isActive,
         images: {
@@ -542,6 +550,9 @@ export async function adminUpdateProduct(id: string, input: UpdateProductInput) 
         categoryId: input.categoryId,
         brandId: input.brandId,
         paymentUrl: input.paymentUrl,
+        ...(input.translations !== undefined
+          ? { translations: input.translations as Prisma.InputJsonValue }
+          : {}),
         isFeatured: input.isFeatured,
         isActive: input.isActive,
       },
@@ -572,6 +583,33 @@ export async function adminDeleteProduct(id: string) {
     data: { isActive: false },
   });
   return { ...archived, deleted: false, archived: true };
+}
+
+export async function adminUpdateCategory(
+  id: string,
+  input: UpdateCategoryInput,
+) {
+  const existing = await prisma.category.findUnique({ where: { id } });
+  if (!existing) throw AppError.notFound("Catégorie introuvable.");
+
+  return prisma.category.update({
+    where: { id },
+    data: {
+      ...(input.name !== undefined ? { name: input.name } : {}),
+      ...(input.description !== undefined
+        ? { description: input.description }
+        : {}),
+      ...(input.sortOrder !== undefined ? { sortOrder: input.sortOrder } : {}),
+      ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
+      ...(input.translations !== undefined
+        ? { translations: input.translations as Prisma.InputJsonValue }
+        : {}),
+    },
+    include: {
+      parent: { select: { id: true, name: true } },
+      _count: { select: { products: true } },
+    },
+  });
 }
 
 // ─── Gestion de l'Inventaire & Mouvements ────────────────────────────────────

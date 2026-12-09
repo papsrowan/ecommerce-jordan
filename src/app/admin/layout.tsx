@@ -24,7 +24,7 @@ export default async function AdminLayout({
 }) {
   const user = await getSessionUser();
   if (!user) {
-    redirect("/auth/login?redirect=/admin");
+    redirect("/fr/auth/login?next=/admin");
   }
 
   // Vérifier si l'utilisateur a au moins la permission de lire les analytics ou de gérer les produits
@@ -33,7 +33,7 @@ export default async function AdminLayout({
     hasPermission(user.roleCode, user.permissions, "products:manage");
 
   if (!canAccess) {
-    redirect("/");
+    redirect("/fr");
   }
 
   const navItems = [
@@ -101,7 +101,7 @@ export default async function AdminLayout({
             </div>
 
             <Button asChild variant="ghost" size="sm" className="h-8 w-8 p-0">
-              <Link href="/" title="Retourner à la boutique">
+              <Link href="/fr" title="Retourner à la boutique">
                 <ShoppingBag className="h-4 w-4" />
               </Link>
             </Button>

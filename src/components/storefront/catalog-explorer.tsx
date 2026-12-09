@@ -2,7 +2,8 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { SlidersHorizontal, X } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +21,7 @@ import {
   ProductCard,
   type ProductCardDTO,
 } from "@/components/storefront/product-card";
+import { useRouter } from "@/i18n/navigation";
 
 interface CategoryOption {
   id: string;
@@ -43,6 +45,8 @@ export function CatalogExplorer({
   brands: BrandOption[];
   fixedCategorySlug?: string;
 }) {
+  const locale = useLocale();
+  const t = useTranslations("catalog");
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -87,6 +91,7 @@ export function CatalogExplorer({
     sort,
     page: String(page),
     limit: "12",
+    locale,
   }).toString();
 
   const { data, isLoading } = useQuery<{
@@ -100,7 +105,7 @@ export function CatalogExplorer({
     queryKey: ["catalog", queryString],
     queryFn: async () => {
       const res = await fetch(`/api/products?${queryString}`);
-      if (!res.ok) throw new Error("Erreur chargement catalogue.");
+      if (!res.ok) throw new Error("Catalog load error");
       return res.json();
     },
   });
@@ -115,7 +120,7 @@ export function CatalogExplorer({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 font-semibold">
             <SlidersHorizontal className="h-4 w-4" />
-            Filtres
+            {t("filters")}
           </div>
           {hasFilters && (
             <Button
@@ -132,14 +137,14 @@ export function CatalogExplorer({
               }}
             >
               <X className="h-3.5 w-3.5" />
-              Réinitialiser
+              {t("reset")}
             </Button>
           )}
         </div>
 
         {!fixedCategorySlug && (
           <div className="space-y-2">
-            <Label>Catégorie</Label>
+            <Label>{t("category")}</Label>
             <div className="space-y-1">
               <button
                 type="button"
@@ -150,7 +155,7 @@ export function CatalogExplorer({
                     : "hover:bg-secondary text-muted-foreground"
                 }`}
               >
-                Toutes les catégories
+                {t("allCategories")}
               </button>
               {categories.map((cat) => (
                 <div key={cat.id} className="space-y-0.5">
@@ -186,16 +191,16 @@ export function CatalogExplorer({
         )}
 
         <div className="space-y-2">
-          <Label>Marque</Label>
+          <Label>{t("brand")}</Label>
           <Select
             value={brand || "all"}
             onValueChange={(v) => updateParams({ brand: v === "all" ? null : v })}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Toutes les marques" />
+              <SelectValue placeholder={t("allBrands")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Toutes les marques</SelectItem>
+              <SelectItem value="all">{t("allBrands")}</SelectItem>
               {brands.map((b) => (
                 <SelectItem key={b.id} value={b.slug}>
                   {b.name}
@@ -206,19 +211,19 @@ export function CatalogExplorer({
         </div>
 
         <div className="space-y-2">
-          <Label>Prix (€)</Label>
+          <Label>{t("priceRange")}</Label>
           <div className="grid grid-cols-2 gap-2">
             <Input
               type="number"
               min={0}
-              placeholder="Min"
+              placeholder={t("min")}
               value={priceMinInput}
               onChange={(e) => setPriceMinInput(e.target.value)}
             />
             <Input
               type="number"
               min={0}
-              placeholder="Max"
+              placeholder={t("max")}
               value={priceMaxInput}
               onChange={(e) => setPriceMaxInput(e.target.value)}
             />
@@ -234,7 +239,7 @@ export function CatalogExplorer({
               })
             }
           >
-            Appliquer le prix
+            {t("apply")}
           </Button>
         </div>
 
@@ -247,7 +252,7 @@ export function CatalogExplorer({
             }
             className="h-4 w-4 rounded border-input"
           />
-          En stock uniquement
+          {t("inStockOnly")}
         </label>
       </aside>
 
@@ -259,7 +264,7 @@ export function CatalogExplorer({
 
           <div className="flex items-center gap-3">
             <span className="text-sm text-muted-foreground">
-              {data?.pagination.total ?? 0} article(s)
+              {t("productsFound", { count: data?.pagination.total ?? 0 })}
             </span>
             <Select
               value={sort}
@@ -269,11 +274,11 @@ export function CatalogExplorer({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="newest">Nouveautés</SelectItem>
-                <SelectItem value="popular">Popularité</SelectItem>
-                <SelectItem value="price_asc">Prix croissant</SelectItem>
-                <SelectItem value="price_desc">Prix décroissant</SelectItem>
-                <SelectItem value="rating">Mieux notés</SelectItem>
+                <SelectItem value="newest">{t("sortNewest")}</SelectItem>
+                <SelectItem value="popular">{t("sortPopular")}</SelectItem>
+                <SelectItem value="price_asc">{t("sortPriceAsc")}</SelectItem>
+                <SelectItem value="price_desc">{t("sortPriceDesc")}</SelectItem>
+                <SelectItem value="rating">{t("sortRating")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -287,19 +292,13 @@ export function CatalogExplorer({
           </div>
         ) : data?.items.length === 0 ? (
           <div className="rounded-xl border border-border bg-card px-6 py-16 text-center">
-            <p className="text-base font-medium">
-              Aucun produit ne correspond à vos critères
-            </p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Essayez d&apos;élargir votre recherche ou de réinitialiser les
-              filtres.
-            </p>
+            <p className="text-base font-medium">{t("noProducts")}</p>
             <Button
               variant="outline"
               className="mt-4"
               onClick={() => router.push("/products")}
             >
-              Voir tout le catalogue
+              {t("resetFilters")}
             </Button>
           </div>
         ) : (
@@ -318,10 +317,13 @@ export function CatalogExplorer({
                   disabled={page <= 1}
                   onClick={() => updateParams({ page: String(page - 1) })}
                 >
-                  Précédent
+                  {t("prev")}
                 </Button>
                 <span className="text-sm text-muted-foreground">
-                  Page {page} / {data.pagination.totalPages}
+                  {t("pageOf", {
+                    page,
+                    totalPages: data.pagination.totalPages,
+                  })}
                 </span>
                 <Button
                   variant="outline"
@@ -329,7 +331,7 @@ export function CatalogExplorer({
                   disabled={page >= data.pagination.totalPages}
                   onClick={() => updateParams({ page: String(page + 1) })}
                 >
-                  Suivant
+                  {t("next")}
                 </Button>
               </div>
             )}

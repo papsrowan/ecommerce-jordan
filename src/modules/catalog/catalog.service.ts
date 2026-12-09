@@ -1,10 +1,12 @@
 import { Prisma, ReviewStatus } from "@prisma/client";
+import { DEFAULT_LOCALE, type AppLocale } from "@/i18n/routing";
 import { prisma } from "@/lib/db/prisma";
 import { AppError } from "@/lib/errors/app-error";
+import { localizeCategory, localizeProduct } from "@/lib/i18n/localize";
 import type { CatalogQueryInput } from "@/modules/catalog/catalog.schemas";
 
 const productCardInclude = {
-  category: { select: { id: true, name: true, slug: true } },
+  category: { select: { id: true, name: true, slug: true, translations: true } },
   brand: { select: { id: true, name: true, slug: true } },
   images: { orderBy: { sortOrder: "asc" as const } },
   variants: {
@@ -18,7 +20,10 @@ export type ProductCardEntity = Prisma.ProductGetPayload<{
   include: typeof productCardInclude;
 }>;
 
-export function serializeProductCard(product: ProductCardEntity) {
+export function serializeProductCard(
+  product: ProductCardEntity,
+  locale: AppLocale = DEFAULT_LOCALE,
+) {
   const totalAvailableStock = product.variants.reduce((sum, v) => {
     const qty = v.inventory?.quantity ?? 0;
     const res = v.inventory?.reserved ?? 0;
@@ -36,11 +41,14 @@ export function serializeProductCard(product: ProductCardEntity) {
     ).values(),
   );
 
+  const locProd = localizeProduct(product, locale);
+  const locCat = localizeCategory(product.category, locale);
+
   return {
     id: product.id,
-    name: product.name,
+    name: locProd.name,
     slug: product.slug,
-    subtitle: product.subtitle,
+    subtitle: locProd.subtitle,
     basePrice: product.basePrice,
     compareAtPrice: product.compareAtPrice,
     currency: product.currency,
@@ -48,7 +56,11 @@ export function serializeProductCard(product: ProductCardEntity) {
     ratingAvg: product.ratingAvg,
     reviewCount: product.reviewCount,
     salesCount: product.salesCount,
-    category: product.category,
+    category: {
+      id: product.category.id,
+      name: locCat.name,
+      slug: product.category.slug,
+    },
     brand: product.brand,
     primaryImage:
       product.images.find((i) => i.isPrimary)?.url ??
@@ -60,7 +72,7 @@ export function serializeProductCard(product: ProductCardEntity) {
   };
 }
 
-export async function getStoreHomeData() {
+export async function getStoreHomeData(locale: AppLocale = DEFAULT_LOCALE) {
   try {
     const [settings, categories, featuredProducts, bestSellers, newArrivals] =
       await Promise.all([
@@ -97,10 +109,27 @@ export async function getStoreHomeData() {
 
     return {
       settings,
-      categories,
-      featuredProducts: featuredProducts.map(serializeProductCard),
-      bestSellers: bestSellers.map(serializeProductCard),
-      newArrivals: newArrivals.map(serializeProductCard),
+      categories: categories.map((cat) => {
+        const locCat = localizeCategory(cat, locale);
+        return {
+          ...cat,
+          name: locCat.name,
+          description: locCat.description,
+          children: cat.children.map((child) => {
+            const locChild = localizeCategory(child, locale);
+            return {
+              ...child,
+              name: locChild.name,
+              description: locChild.description,
+            };
+          }),
+        };
+      }),
+      featuredProducts: featuredProducts.map((p) =>
+        serializeProductCard(p, locale),
+      ),
+      bestSellers: bestSellers.map((p) => serializeProductCard(p, locale)),
+      newArrivals: newArrivals.map((p) => serializeProductCard(p, locale)),
     };
   } catch (error) {
     console.warn(
@@ -117,9 +146,9 @@ export async function getStoreHomeData() {
   }
 }
 
-export async function listCategoriesTree() {
+export async function listCategoriesTree(locale: AppLocale = DEFAULT_LOCALE) {
   try {
-    return await prisma.category.findMany({
+    const categories = await prisma.category.findMany({
       where: { isActive: true, parentId: null },
       include: {
         children: {
@@ -130,16 +159,37 @@ export async function listCategoriesTree() {
       },
       orderBy: { sortOrder: "asc" },
     });
+    return categories.map((cat) => {
+      const locCat = localizeCategory(cat, locale);
+      return {
+        ...cat,
+        name: locCat.name,
+        description: locCat.description,
+        children: cat.children.map((child) => {
+          const locChild = localizeCategory(child, locale);
+          return {
+            ...child,
+            name: locChild.name,
+            description: locChild.description,
+          };
+        }),
+      };
+    });
   } catch {
     return [];
   }
 }
 
-export async function getCategoryBySlug(slug: string) {
+export async function getCategoryBySlug(
+  slug: string,
+  locale: AppLocale = DEFAULT_LOCALE,
+) {
   const category = await prisma.category.findUnique({
     where: { slug },
     include: {
-      parent: { select: { id: true, name: true, slug: true } },
+      parent: {
+        select: { id: true, name: true, slug: true, translations: true },
+      },
       children: {
         where: { isActive: true },
         orderBy: { sortOrder: "asc" },
@@ -151,7 +201,31 @@ export async function getCategoryBySlug(slug: string) {
     throw AppError.notFound("Catégorie introuvable.");
   }
 
-  return category;
+  const locCat = localizeCategory(category, locale);
+  const locParent = category.parent
+    ? localizeCategory(category.parent, locale)
+    : null;
+
+  return {
+    ...category,
+    name: locCat.name,
+    description: locCat.description,
+    parent: category.parent
+      ? {
+          id: category.parent.id,
+          name: locParent!.name,
+          slug: category.parent.slug,
+        }
+      : null,
+    children: category.children.map((child) => {
+      const locChild = localizeCategory(child, locale);
+      return {
+        ...child,
+        name: locChild.name,
+        description: locChild.description,
+      };
+    }),
+  };
 }
 
 export async function listActiveBrands() {
@@ -165,7 +239,10 @@ export async function listActiveBrands() {
   }
 }
 
-export async function listCatalogProducts(query: CatalogQueryInput) {
+export async function listCatalogProducts(
+  query: CatalogQueryInput,
+  locale: AppLocale = DEFAULT_LOCALE,
+) {
   const where: Prisma.ProductWhereInput = {
     isActive: true,
   };
@@ -249,7 +326,7 @@ export async function listCatalogProducts(query: CatalogQueryInput) {
     }),
   ]);
 
-  let items = rawItems.map(serializeProductCard);
+  let items = rawItems.map((p) => serializeProductCard(p, locale));
   if (query.inStock) {
     items = items.filter((item) => item.inStock);
   }
@@ -265,7 +342,10 @@ export async function listCatalogProducts(query: CatalogQueryInput) {
   };
 }
 
-export async function quickSearchProducts(q: string) {
+export async function quickSearchProducts(
+  q: string,
+  locale: AppLocale = DEFAULT_LOCALE,
+) {
   const term = q.trim();
   if (!term) return [];
 
@@ -284,16 +364,21 @@ export async function quickSearchProducts(q: string) {
     take: 6,
   });
 
-  return products.map(serializeProductCard);
+  return products.map((p) => serializeProductCard(p, locale));
 }
 
-export async function getProductBySlug(slug: string) {
+export async function getProductBySlug(
+  slug: string,
+  locale: AppLocale = DEFAULT_LOCALE,
+) {
   const product = await prisma.product.findUnique({
     where: { slug },
     include: {
       category: {
         include: {
-          parent: { select: { id: true, name: true, slug: true } },
+          parent: {
+            select: { id: true, name: true, slug: true, translations: true },
+          },
         },
       },
       brand: true,
@@ -329,8 +414,29 @@ export async function getProductBySlug(slug: string) {
     take: 4,
   });
 
+  const locProd = localizeProduct(product, locale);
+  const locCat = localizeCategory(product.category, locale);
+  const locParent = product.category.parent
+    ? localizeCategory(product.category.parent, locale)
+    : null;
+
   return {
     ...product,
+    name: locProd.name,
+    subtitle: locProd.subtitle,
+    description: locProd.description,
+    category: {
+      ...product.category,
+      name: locCat.name,
+      description: locCat.description,
+      parent: product.category.parent
+        ? {
+            id: product.category.parent.id,
+            name: locParent!.name,
+            slug: product.category.parent.slug,
+          }
+        : null,
+    },
     variants: product.variants.map((v) => ({
       id: v.id,
       sku: v.sku,
@@ -347,6 +453,6 @@ export async function getProductBySlug(slug: string) {
       ),
       lowStockThreshold: v.inventory?.lowStockThreshold ?? 5,
     })),
-    relatedProducts: relatedRaw.map(serializeProductCard),
+    relatedProducts: relatedRaw.map((p) => serializeProductCard(p, locale)),
   };
 }

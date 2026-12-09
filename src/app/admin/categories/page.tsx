@@ -2,8 +2,18 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { FolderTree, Plus, Trash2 } from "lucide-react";
+import { FolderTree, Languages, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  LOCALE_META,
+  NON_DEFAULT_LOCALES,
+  type NonDefaultLocale,
+} from "@/i18n/routing";
+import {
+  countTranslatedLocales,
+  parseCategoryTranslations,
+  type CategoryTranslationsMap,
+} from "@/lib/i18n/localize";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -36,6 +46,7 @@ interface CategoryItem {
   description: string | null;
   sortOrder: number;
   isActive: boolean;
+  translations?: CategoryTranslationsMap | null;
   parent: { id: string; name: string } | null;
   _count: {
     products: number;
@@ -51,6 +62,11 @@ export default function AdminCategoriesPage() {
   const [deletingCategory, setDeletingCategory] = useState<CategoryItem | null>(
     null,
   );
+  const [translatingCategory, setTranslatingCategory] =
+    useState<CategoryItem | null>(null);
+  const [activeTransLocale, setActiveTransLocale] =
+    useState<NonDefaultLocale>("en");
+  const [transDraft, setTransDraft] = useState<CategoryTranslationsMap>({});
 
   const { data, isLoading } = useQuery<{ categories: CategoryItem[] }>({
     queryKey: ["admin-categories"],
@@ -119,6 +135,35 @@ export default function AdminCategoriesPage() {
       queryClient.invalidateQueries({ queryKey: ["categories"] });
       setDeletingCategory(null);
       toast.success("Catégorie supprimée avec succès.");
+    },
+    onError: (err: Error) => {
+      toast.error(err.message);
+    },
+  });
+
+  const updateTranslationsMutation = useMutation({
+    mutationFn: async () => {
+      if (!translatingCategory) return;
+      const res = await fetch(`/api/admin/categories/${translatingCategory.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ translations: transDraft }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(
+          json?.error?.message ?? "Erreur lors de l'enregistrement des traductions.",
+        );
+      }
+      return json;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
+      queryClient.invalidateQueries({ queryKey: ["categories"] });
+      setTranslatingCategory(null);
+      setTransDraft({});
+      toast.success("Traductions de la catégorie enregistrées !");
     },
     onError: (err: Error) => {
       toast.error(err.message);
@@ -229,6 +274,7 @@ export default function AdminCategoriesPage() {
                   <TableHead className="text-center">Produits associés</TableHead>
                   <TableHead className="text-center">Ordre</TableHead>
                   <TableHead className="text-center">Statut</TableHead>
+                  <TableHead className="text-center">Langues</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -261,17 +307,39 @@ export default function AdminCategoriesPage() {
                         <Badge variant="secondary">Inactif</Badge>
                       )}
                     </TableCell>
+                    <TableCell className="text-center">
+                      <Badge variant="outline" className="text-2xs">
+                        {countTranslatedLocales(c.translations)}/5 langues
+                      </Badge>
+                    </TableCell>
                     <TableCell className="text-right">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setDeletingCategory(c)}
-                        disabled={deleteCategoryMutation.isPending}
-                        className="h-8 text-xs text-destructive hover:text-destructive"
-                      >
-                        <Trash2 className="h-3.5 w-3.5 mr-1" />
-                        Supprimer
-                      </Button>
+                      <div className="flex items-center justify-end gap-1">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setTranslatingCategory(c);
+                            setTransDraft(
+                              parseCategoryTranslations(c.translations),
+                            );
+                            setActiveTransLocale("en");
+                          }}
+                          className="h-8 text-xs"
+                        >
+                          <Languages className="h-3.5 w-3.5 mr-1" />
+                          Traductions
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setDeletingCategory(c)}
+                          disabled={deleteCategoryMutation.isPending}
+                          className="h-8 text-xs text-destructive hover:text-destructive"
+                        >
+                          <Trash2 className="h-3.5 w-3.5 mr-1" />
+                          Supprimer
+                        </Button>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -314,6 +382,138 @@ export default function AdminCategoriesPage() {
               {deleteCategoryMutation.isPending
                 ? "Suppression..."
                 : "Confirmer la suppression"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={!!translatingCategory}
+        onOpenChange={(open) => {
+          if (!open) {
+            setTranslatingCategory(null);
+            setTransDraft({});
+          }
+        }}
+      >
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Traductions de la catégorie</DialogTitle>
+            <DialogDescription>
+              Version française de référence :{" "}
+              <span className="font-semibold text-foreground">
+                {translatingCategory?.name}
+              </span>
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 py-2">
+            <div className="flex flex-wrap gap-1.5 border-b border-border pb-3">
+              {NON_DEFAULT_LOCALES.map((loc) => {
+                const entry = transDraft[loc];
+                const filled = Boolean(
+                  entry?.name?.trim() || entry?.description?.trim(),
+                );
+                const isSelected = activeTransLocale === loc;
+                return (
+                  <button
+                    key={loc}
+                    type="button"
+                    onClick={() => setActiveTransLocale(loc)}
+                    className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition cursor-pointer ${
+                      isSelected
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-card text-foreground hover:bg-secondary"
+                    }`}
+                  >
+                    <span>{LOCALE_META[loc].flag}</span>
+                    <span>{LOCALE_META[loc].shortLabel}</span>
+                    {filled && (
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          isSelected ? "bg-primary-foreground" : "bg-emerald-500"
+                        }`}
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="rounded-lg bg-secondary/40 p-3 text-xs space-y-1">
+              <div className="font-semibold text-foreground">
+                Français (base) : {translatingCategory?.name}
+              </div>
+              {translatingCategory?.description && (
+                <div className="text-muted-foreground">
+                  {translatingCategory.description}
+                </div>
+              )}
+            </div>
+
+            <div>
+              <Label htmlFor="catTransName">
+                Nom ({LOCALE_META[activeTransLocale].label})
+              </Label>
+              <Input
+                id="catTransName"
+                value={transDraft[activeTransLocale]?.name ?? ""}
+                onChange={(e) =>
+                  setTransDraft((prev) => ({
+                    ...prev,
+                    [activeTransLocale]: {
+                      ...prev[activeTransLocale],
+                      name: e.target.value,
+                    },
+                  }))
+                }
+                className="mt-1"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="catTransDesc">
+                Description ({LOCALE_META[activeTransLocale].label})
+              </Label>
+              <Textarea
+                id="catTransDesc"
+                rows={3}
+                value={transDraft[activeTransLocale]?.description ?? ""}
+                onChange={(e) =>
+                  setTransDraft((prev) => ({
+                    ...prev,
+                    [activeTransLocale]: {
+                      ...prev[activeTransLocale],
+                      description: e.target.value,
+                    },
+                  }))
+                }
+                className="mt-1"
+              />
+            </div>
+
+            <p className="text-2xs text-muted-foreground">
+              Laissez un champ vide pour afficher automatiquement la version française par défaut dans cette langue.
+            </p>
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setTranslatingCategory(null);
+                setTransDraft({});
+              }}
+            >
+              Annuler
+            </Button>
+            <Button
+              onClick={() => updateTranslationsMutation.mutate()}
+              disabled={updateTranslationsMutation.isPending}
+            >
+              {updateTranslationsMutation.isPending
+                ? "Enregistrement..."
+                : "Enregistrer les traductions"}
             </Button>
           </DialogFooter>
         </DialogContent>

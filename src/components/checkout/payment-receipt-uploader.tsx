@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import {
   Camera,
@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useRouter } from "@/i18n/navigation";
+import { LOCALE_META, type AppLocale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 
 interface PaymentReceiptUploaderProps {
@@ -33,6 +35,8 @@ export function PaymentReceiptUploader({
   disabled = false,
   onUploaded,
 }: PaymentReceiptUploaderProps) {
+  const t = useTranslations("paymentWise");
+  const locale = useLocale() as AppLocale;
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [receiptUrl, setReceiptUrl] = useState<string | null>(initialReceiptUrl);
@@ -54,25 +58,16 @@ export function PaymentReceiptUploader({
 
       const json = await res.json();
       if (!res.ok) {
-        throw new Error(
-          json?.error?.message ??
-            "Impossible d'envoyer le bordereau de paiement.",
-        );
+        throw new Error(json?.error?.message ?? "Upload error");
       }
 
       setReceiptUrl(json.receiptUrl);
       setUploadedAt(json.receiptUploadedAt ?? new Date().toISOString());
-      toast.success(
-        "Bordereau reçu ! Notre équipe vérifie votre virement et confirme votre expédition.",
-      );
+      toast.success(t("receiptSuccessToast"));
       onUploaded?.(json.receiptUrl);
       router.refresh();
     } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : "Erreur lors de l'envoi du bordereau.",
-      );
+      toast.error(error instanceof Error ? error.message : "Upload error");
     } finally {
       setIsUploading(false);
       if (inputRef.current) {
@@ -100,7 +95,7 @@ export function PaymentReceiptUploader({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-sm font-semibold text-emerald-800">
               <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-              <span>Bordereau transmis — vérification en cours</span>
+              <span>{t("receiptUploaded")}</span>
             </div>
             <a
               href={receiptUrl}
@@ -108,7 +103,7 @@ export function PaymentReceiptUploader({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
             >
-              Voir la photo
+              {t("viewPhoto")}
               <ExternalLink className="h-3 w-3" />
             </a>
           </div>
@@ -116,7 +111,7 @@ export function PaymentReceiptUploader({
           <div className="relative h-48 w-full overflow-hidden rounded-lg border border-border bg-card">
             <Image
               src={receiptUrl}
-              alt="Bordereau de paiement envoyé"
+              alt="Payment receipt"
               fill
               className="object-contain"
             />
@@ -124,8 +119,11 @@ export function PaymentReceiptUploader({
 
           {uploadedAt && (
             <p className="text-xs text-muted-foreground">
-              Envoyé le {new Date(uploadedAt).toLocaleString("fr-FR")} — Vous
-              recevrez une notification dès la validation par notre équipe.
+              {t("uploadedAtPrefix", {
+                date: new Date(uploadedAt).toLocaleString(
+                  LOCALE_META[locale]?.intlTag ?? "fr-FR",
+                ),
+              })}
             </p>
           )}
         </div>
@@ -167,7 +165,7 @@ export function PaymentReceiptUploader({
             <>
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
               <p className="text-sm font-semibold text-foreground">
-                Envoi sécurisé de votre bordereau en cours...
+                {t("uploadingReceipt")}
               </p>
             </>
           ) : (
@@ -178,12 +176,11 @@ export function PaymentReceiptUploader({
               <div className="space-y-1">
                 <p className="text-sm font-semibold text-foreground">
                   {receiptUrl
-                    ? "Remplacer la photo du bordereau de paiement"
-                    : "Envoyer la photo ou capture de votre bordereau de paiement"}
+                    ? t("replaceReceipt")
+                    : t("uploadReceiptPrompt")}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Sélectionnez une image depuis votre téléphone ou ordinateur
-                  (JPG, PNG, WebP — max 5 Mo)
+                  {t("uploadReceiptSub")}
                 </p>
               </div>
               <Button
@@ -197,9 +194,7 @@ export function PaymentReceiptUploader({
                 }}
               >
                 <Camera className="mr-1.5 h-4 w-4" />
-                {receiptUrl
-                  ? "Choisir une autre photo"
-                  : "Choisir la photo du bordereau"}
+                {receiptUrl ? t("chooseOtherPhoto") : t("chooseReceiptPhoto")}
               </Button>
             </>
           )}
@@ -208,10 +203,7 @@ export function PaymentReceiptUploader({
 
       <div className="flex items-center justify-center gap-1.5 text-2xs text-muted-foreground">
         <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-        <span>
-          Transmission chiffrée HTTPS — document strictement réservé à la
-          validation de votre commande
-        </span>
+        <span>{t("httpsNotice")}</span>
       </div>
     </div>
   );

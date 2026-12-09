@@ -1,3 +1,5 @@
+import type { AppLocale } from "@/i18n/routing";
+
 export interface EuCountry {
   code: string;
   name: string;
@@ -63,7 +65,22 @@ export const EU_PHONE_PREFERRED_COUNTRIES: string[] = [
   "mt",
 ];
 
-export function getEuCountryName(code: string): string {
+export function getEuCountryName(code: string, locale: AppLocale = "fr"): string {
   const upper = code.trim().toUpperCase();
+  if (!upper) return "";
+  try {
+    const displayNames = new Intl.DisplayNames([locale], { type: "region" });
+    const localized = displayNames.of(upper);
+    if (localized && localized !== upper) return localized;
+  } catch {
+    // fallback below
+  }
   return EU_COUNTRIES.find((c) => c.code === upper)?.name ?? upper;
+}
+
+export function getEuCountriesForLocale(locale: AppLocale = "fr"): EuCountry[] {
+  return EU_COUNTRIES.map((c) => ({
+    code: c.code,
+    name: getEuCountryName(c.code, locale),
+  })).sort((a, b) => a.name.localeCompare(b.name, locale));
 }

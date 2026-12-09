@@ -22,6 +22,37 @@ const paymentUrlSchema = z
   .transform((val) => (val === "" ? null : val))
   .optional();
 
+const productTranslationEntrySchema = z.object({
+  name: z.string().trim().max(200).optional(),
+  subtitle: z.string().trim().max(200).optional(),
+  description: z.string().trim().max(5000).optional(),
+});
+
+export const productTranslationsSchema = z
+  .object({
+    en: productTranslationEntrySchema.optional(),
+    de: productTranslationEntrySchema.optional(),
+    es: productTranslationEntrySchema.optional(),
+    it: productTranslationEntrySchema.optional(),
+    nl: productTranslationEntrySchema.optional(),
+  })
+  .optional();
+
+const categoryTranslationEntrySchema = z.object({
+  name: z.string().trim().max(100).optional(),
+  description: z.string().trim().max(500).optional(),
+});
+
+export const categoryTranslationsSchema = z
+  .object({
+    en: categoryTranslationEntrySchema.optional(),
+    de: categoryTranslationEntrySchema.optional(),
+    es: categoryTranslationEntrySchema.optional(),
+    it: categoryTranslationEntrySchema.optional(),
+    nl: categoryTranslationEntrySchema.optional(),
+  })
+  .optional();
+
 export const createProductSchema = z.object({
   name: z.string().trim().min(2, "Nom requis").max(200),
   subtitle: z.string().trim().max(200).optional(),
@@ -32,6 +63,7 @@ export const createProductSchema = z.object({
   categoryId: z.string().min(1, "Catégorie requise"),
   brandId: z.string().optional().nullable(),
   paymentUrl: paymentUrlSchema,
+  translations: productTranslationsSchema,
   isFeatured: z.boolean().default(false),
   isActive: z.boolean().default(true),
   images: z
@@ -80,7 +112,10 @@ export const createCategorySchema = z.object({
   parentId: z.string().optional().nullable(),
   sortOrder: z.coerce.number().int().default(0),
   isActive: z.boolean().default(true),
+  translations: categoryTranslationsSchema,
 });
+
+export const updateCategorySchema = createCategorySchema.partial();
 
 export const createBrandSchema = z.object({
   name: z.string().trim().min(2, "Nom de marque requis").max(100),
@@ -132,6 +167,7 @@ export const assignUserRoleSchema = z.object({
 export type CreateProductInput = z.infer<typeof createProductSchema>;
 export type UpdateProductInput = z.infer<typeof updateProductSchema>;
 export type CreateCategoryInput = z.infer<typeof createCategorySchema>;
+export type UpdateCategoryInput = z.infer<typeof updateCategorySchema>;
 export type CreateBrandInput = z.infer<typeof createBrandSchema>;
 export type AdjustStockInput = z.infer<typeof adjustStockSchema>;
 export type CreateCouponInput = z.infer<typeof createCouponSchema>;

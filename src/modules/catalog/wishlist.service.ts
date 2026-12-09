@@ -10,7 +10,9 @@ export async function getUserWishlist(userId: string) {
         include: {
           product: {
             include: {
-              category: { select: { id: true, name: true, slug: true } },
+              category: {
+                select: { id: true, name: true, slug: true, translations: true },
+              },
               brand: { select: { id: true, name: true, slug: true } },
               images: { orderBy: { sortOrder: "asc" } },
               variants: {
